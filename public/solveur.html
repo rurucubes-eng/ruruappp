@@ -128,14 +128,14 @@ label.link { cursor: pointer; }
 <body>
 <div class="wrap">
   <header>
-    <h1>Solveur <span>3×3</span></h1>
+    <h1 data-i="h1">Solveur <span>3×3</span></h1>
     <p id="stepLabel">Étape 1 sur 2 · Couleurs</p>
   </header>
 
   <section id="saisie">
-    <p class="how">Cube posé sur une table, vu du dessus. <b>Choisissez une couleur</b> puis <b>touchez les cases</b>, ou <b>scannez</b>.</p>
+    <p class="how" data-i="how">Cube posé sur une table, vu du dessus. <b>Choisissez une couleur</b> puis <b>touchez les cases</b>, ou <b>scannez</b>.</p>
     <div class="tabs" id="tabs" role="tablist" aria-label="Face à saisir"></div>
-    <p class="hold"><span id="faceHold"></span><small>Bande du bas : la face tournée vers vous.</small></p>
+    <p class="hold"><span id="faceHold"></span><small data-i="bands">Bande du bas : la face tournée vers vous.</small></p>
     <div class="gridwrap">
       <div class="facebox">
         <span class="hint t" id="hT"></span><span class="hint l" id="hL"></span>
@@ -146,12 +146,12 @@ label.link { cursor: pointer; }
     <div class="palette" id="palette" aria-label="Couleur à poser"></div>
     <p class="msg" id="msg" role="alert"></p>
     <div class="solverow">
-      <button class="btn strong" id="scanOpen" type="button">Scanner</button>
-      <button class="btn primary" id="solve" type="button">Résoudre</button>
+      <button class="btn strong" id="scanOpen" type="button" data-i="scan">Scanner</button>
+      <button class="btn primary" id="solve" type="button" data-i="solve">Résoudre</button>
     </div>
     <div class="linkrow">
-      <button class="link" id="clear" type="button">Effacer tout</button>
-      <button class="link" id="example" type="button">Essayer avec un exemple</button>
+      <button class="link" id="clear" type="button" data-i="clear">Effacer tout</button>
+      <button class="link" id="example" type="button" data-i="example">Essayer avec un exemple</button>
     </div>
   </section>
 
@@ -172,19 +172,19 @@ label.link { cursor: pointer; }
         <span class="hint r" id="sR"></span><span class="hint b" id="sB"></span>
       </div>
     </div>
-    <button class="btn primary" id="scanOk" type="button">Valider cette face</button>
+    <button class="btn primary" id="scanOk" type="button" data-i="scanOk">Valider cette face</button>
     <div class="linkrow">
-      <button class="link" id="scanClose" type="button">Terminer</button>
-      <button class="link" id="replay" type="button">Revoir le geste</button>
-      <label class="link" id="photoLbl" hidden>Prendre une photo<input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+      <button class="link" id="scanClose" type="button" data-i="scanClose">Terminer</button>
+      <button class="link" id="replay" type="button" data-i="replay">Revoir le geste</button>
+      <label class="link" id="photoLbl" hidden><span data-i="photo">Prendre une photo</span><input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
     </div>
   </section>
 
   <section id="resolution" hidden>
-    <p class="hold">Tenez le cube centre blanc en haut, centre vert face à vous.<small>Gardez cette position jusqu'au bout. « Horaire » se lit en regardant la face qui tourne.</small></p>
+    <p class="hold" data-i="hold2">Tenez le cube centre blanc en haut, centre vert face à vous.<small>Gardez cette position jusqu'au bout. « Horaire » se lit en regardant la face qui tourne.</small></p>
     <div class="scene" id="scene" aria-label="Cube en 3D, faites glisser pour le tourner">
       <div class="cube" id="cube"></div>
-      <button class="link" id="flip" type="button">Voir l'autre côté</button>
+      <button class="link" id="flip" type="button" data-i="flip">Voir l'autre côté</button>
     </div>
     <div class="now">
       <span class="mv" id="mv"></span>
@@ -194,18 +194,18 @@ label.link { cursor: pointer; }
     </div>
     <div class="chips" id="chips" aria-label="Liste des coups"></div>
     <div class="controls">
-      <button class="btn primary" id="play" type="button">▶ Résolution automatique</button>
-      <button class="btn" id="prev" type="button">◀ Retour</button>
-      <button class="btn strong" id="next" type="button">Coup suivant ▶</button>
+      <button class="btn primary" id="play" type="button" data-i="play">▶ Résolution automatique</button>
+      <button class="btn" id="prev" type="button" data-i="prev">◀ Retour</button>
+      <button class="btn strong" id="next" type="button" data-i="next">Coup suivant ▶</button>
     </div>
     <div class="linkrow">
       <div class="seg" id="speed" aria-label="Vitesse">
-        <button type="button" data-ms="1300" aria-pressed="true">Lent</button>
-        <button type="button" data-ms="750" aria-pressed="false">Normal</button>
-        <button type="button" data-ms="350" aria-pressed="false">Rapide</button>
+        <button type="button" data-ms="1300" aria-pressed="true" data-i="slow">Lent</button>
+        <button type="button" data-ms="750" aria-pressed="false" data-i="normal">Normal</button>
+        <button type="button" data-ms="350" aria-pressed="false" data-i="fast">Rapide</button>
       </div>
-      <button class="link" id="restart" type="button">Début</button>
-      <button class="link" id="edit" type="button">Modifier</button>
+      <button class="link" id="restart" type="button" data-i="restart">Début</button>
+      <button class="link" id="edit" type="button" data-i="edit">Modifier</button>
     </div>
   </section>
 </div>
@@ -480,33 +480,28 @@ if (typeof module !== 'undefined') module.exports = Core;
 
 </script>
 <script>
+/* Langue : ?lang=fr|en|de (transmise par l'appli) */
+window.SV_LANG = (function(){ try{ var l=new URLSearchParams(location.search).get('lang'); return (l==='en'||l==='de')?l:'fr'; }catch(e){ return 'fr'; } })();
+window.SV_I = {"fr": {"title": "Solveur de cube 3×3", "h1": "Solveur <span>3×3</span>", "step1": "Étape 1 sur 2 · Couleurs", "stepScan": "Étape 1 sur 2 · Scan", "step2": "Étape 2 sur 2 · {n} coups", "how": "Cube posé sur une table, vu du dessus. <b>Choisissez une couleur</b> puis <b>touchez les cases</b>, ou <b>scannez</b>.", "bands": "Bande du bas : la face tournée vers vous.", "scan": "Scanner", "solve": "Résoudre", "computing": "Calcul en cours…", "clear": "Effacer tout", "example": "Essayer avec un exemple", "scanOk": "Valider cette face", "scanClose": "Terminer", "replay": "Revoir le geste", "photo": "Prendre une photo", "hold2": "Tenez le cube centre blanc en haut, centre vert face à vous.<small>Gardez cette position jusqu'au bout. « Horaire » se lit en regardant la face qui tourne.</small>", "flip": "Voir l'autre côté", "play": "▶ Résolution automatique", "pause": "❚❚ Pause", "prev": "◀ Retour", "next": "Coup suivant ▶", "slow": "Lent", "normal": "Normal", "fast": "Rapide", "restart": "Début", "edit": "Modifier", "color": ["blanc", "rouge", "vert", "jaune", "orange", "bleu"], "face": ["Haut", "Droite", "Devant", "Bas", "Gauche", "Arrière"], "hold": {"0": "Posez le cube sur la table : blanc dessus, vert côté vous.", "5": "Basculez le cube vers vous : bleu dessus, blanc côté vous.", "3": "Basculez encore vers vous : jaune dessus, bleu côté vous.", "2": "Basculez encore vers vous : vert dessus, jaune côté vous.", "1": "Basculez vers la gauche : rouge dessus, jaune côté vous.", "4": "Basculez 2 fois vers la droite : orange dessus, jaune côté vous."}, "geste": {"0": ["Cube posé, blanc dessus", "Vert côté vous"], "5": ["Basculez le cube vers vous", "Bleu dessus, blanc côté vous"], "3": ["Basculez encore vers vous", "Jaune dessus, bleu côté vous"], "2": ["Basculez encore vers vous", "Vert dessus, jaune côté vous"], "1": ["Basculez vers la gauche", "Rouge dessus, jaune côté vous"], "4": ["Basculez 2 fois vers la droite", "Orange dessus, jaune côté vous"]}, "centreTop": "Centre {c} dessus", "putFace": "Posez le cube avec cette face dessus.", "stillShow": "Vous montrez encore la face à centre {a}. Il faut le centre {b}.", "approach": "Approchez le téléphone et alignez les cases sur la grille.", "uniform": "Face unie : touchez Valider si c'est correct.", "dontMove": "Ne bougez plus…", "holdStill": "Tenez le téléphone immobile au-dessus du cube.", "savedPhoto": "Face enregistrée. Basculez le cube, puis photographiez la face du dessus.", "savedLive": "Face enregistrée. Basculez le cube comme sur l'animation.", "scanDone": "Scan terminé. Vérifiez chaque face, corrigez au doigt si besoin, puis touchez Résoudre.", "noLive": "Caméra en direct indisponible ici. Photographiez chaque face du dessus, bien centrée et en gros plan.", "checkPhoto": "Vérifiez les pastilles de couleur, puis validez ou reprenez la photo.", "flatPhone": "Téléphone à plat au-dessus du cube, la face du dessus dans la grille.", "center": "Centre {c}", "cell": "Case {i} : {c}", "empty": "vide", "err": {"coin": "Ce coin porte trois couleurs qui ne vont pas ensemble (cases entourées en rouge).", "coin-double": "Le même coin apparaît deux fois (cases entourées en rouge).", "arete": "Cette arête porte deux couleurs qui ne vont pas ensemble (cases entourées en rouge).", "arete-double": "La même arête apparaît deux fois (cases entourées en rouge).", "twist": "Un coin est pivoté sur lui-même : cube impossible à résoudre tel quel. Vérifiez la saisie des coins.", "flip": "Une arête est retournée : cube impossible à résoudre tel quel. Vérifiez la saisie des arêtes.", "parite": "Deux pièces sont échangées : cube impossible à résoudre tel quel. Vérifiez la saisie."}, "left1": "Il reste 1 case à colorier.", "leftN": "Il reste {n} cases à colorier.", "nine": "Chaque couleur doit apparaître 9 fois. Ici : ", "bad": "Ce cube ne peut pas être résolu. Vérifiez la saisie.", "solved": "Ce cube est déjà résolu.", "faceTxt": ["Face du haut (blanche)", "Face de droite (rouge)", "Face de devant (verte)", "Face du bas (jaune)", "Face de gauche (orange)", "Face arrière (bleue)"], "turnTxt": ["1 quart de tour, sens horaire ↻", "Tournez 2 fois (demi-tour)", "1 quart de tour, sens inverse ↺"], "goto": "Aller au coup {n}", "played": "{n} coups joués", "done": "Cube résolu", "moveOf": "Coup {i} sur {n}", "twice": "Tournez 2 fois : {k} quart de tour", "first": "1er", "second": "2e"}, "en": {"title": "3×3 cube solver", "h1": "Solver <span>3×3</span>", "step1": "Step 1 of 2 · Colours", "stepScan": "Step 1 of 2 · Scan", "step2": "Step 2 of 2 · {n} moves", "how": "Cube on a table, seen from above. <b>Pick a colour</b> then <b>tap the squares</b>, or <b>scan</b>.", "bands": "Bottom strip: the face turned towards you.", "scan": "Scan", "solve": "Solve", "computing": "Working it out…", "clear": "Clear all", "example": "Try an example", "scanOk": "Confirm this face", "scanClose": "Finish", "replay": "Show the move again", "photo": "Take a photo", "hold2": "Hold the cube with the white centre on top and the green centre facing you.<small>Keep this position until the end. “Clockwise” means as you look at the face that turns.</small>", "flip": "See the other side", "play": "▶ Auto solve", "pause": "❚❚ Pause", "prev": "◀ Back", "next": "Next move ▶", "slow": "Slow", "normal": "Normal", "fast": "Fast", "restart": "Start", "edit": "Edit", "color": ["white", "red", "green", "yellow", "orange", "blue"], "face": ["Up", "Right", "Front", "Down", "Left", "Back"], "hold": {"0": "Put the cube on the table: white on top, green facing you.", "5": "Tip the cube towards you: blue on top, white facing you.", "3": "Tip it towards you again: yellow on top, blue facing you.", "2": "Tip it towards you again: green on top, yellow facing you.", "1": "Tip it to the left: red on top, yellow facing you.", "4": "Tip it twice to the right: orange on top, yellow facing you."}, "geste": {"0": ["Cube on the table, white on top", "Green facing you"], "5": ["Tip the cube towards you", "Blue on top, white facing you"], "3": ["Tip it towards you again", "Yellow on top, blue facing you"], "2": ["Tip it towards you again", "Green on top, yellow facing you"], "1": ["Tip it to the left", "Red on top, yellow facing you"], "4": ["Tip it twice to the right", "Orange on top, yellow facing you"]}, "centreTop": "{c} centre on top", "putFace": "Put the cube down with this face on top.", "stillShow": "You're still showing the face with the {a} centre. It needs the {b} centre.", "approach": "Bring the phone closer and line up the squares with the grid.", "uniform": "Single-colour face: tap Confirm if it's right.", "dontMove": "Don't move…", "holdStill": "Hold the phone still above the cube.", "savedPhoto": "Face saved. Tip the cube, then take a photo of the top face.", "savedLive": "Face saved. Tip the cube as shown in the animation.", "scanDone": "Scan finished. Check each face, fix with your finger if needed, then tap Solve.", "noLive": "Live camera isn't available here. Take a photo of each top face, centred and close up.", "checkPhoto": "Check the colour dots, then confirm or retake the photo.", "flatPhone": "Phone flat above the cube, with the top face inside the grid.", "center": "{c} centre", "cell": "Square {i}: {c}", "empty": "empty", "err": {"coin": "This corner has three colours that don't go together (squares circled in red).", "coin-double": "The same corner appears twice (squares circled in red).", "arete": "This edge has two colours that don't go together (squares circled in red).", "arete-double": "The same edge appears twice (squares circled in red).", "twist": "A corner is twisted in place: this cube can't be solved as it is. Check the corners you entered.", "flip": "An edge is flipped: this cube can't be solved as it is. Check the edges you entered.", "parite": "Two pieces are swapped: this cube can't be solved as it is. Check what you entered."}, "left1": "1 square left to colour.", "leftN": "{n} squares left to colour.", "nine": "Each colour must appear 9 times. Here: ", "bad": "This cube can't be solved. Check what you entered.", "solved": "This cube is already solved.", "faceTxt": ["Top face (white)", "Right face (red)", "Front face (green)", "Bottom face (yellow)", "Left face (orange)", "Back face (blue)"], "turnTxt": ["1 quarter turn, clockwise ↻", "Turn twice (half turn)", "1 quarter turn, anticlockwise ↺"], "goto": "Go to move {n}", "played": "{n} moves played", "done": "Cube solved", "moveOf": "Move {i} of {n}", "twice": "Turn twice: {k} quarter turn", "first": "1st", "second": "2nd"}, "de": {"title": "3×3-Würfel-Löser", "h1": "Löser <span>3×3</span>", "step1": "Schritt 1 von 2 · Farben", "stepScan": "Schritt 1 von 2 · Scan", "step2": "Schritt 2 von 2 · {n} Züge", "how": "Würfel auf einem Tisch, von oben gesehen. <b>Wähle eine Farbe</b> und <b>tippe auf die Felder</b>, oder <b>scanne</b>.", "bands": "Unterer Streifen: die Seite, die zu dir zeigt.", "scan": "Scannen", "solve": "Lösen", "computing": "Wird berechnet…", "clear": "Alles löschen", "example": "Mit einem Beispiel testen", "scanOk": "Diese Seite bestätigen", "scanClose": "Fertig", "replay": "Bewegung nochmal zeigen", "photo": "Foto aufnehmen", "hold2": "Halte den Würfel mit dem weißen Mittelstein oben und dem grünen Mittelstein zu dir.<small>Behalte diese Haltung bis zum Ende. „Im Uhrzeigersinn“ gilt, wenn du auf die Seite schaust, die sich dreht.</small>", "flip": "Andere Seite ansehen", "play": "▶ Automatisch lösen", "pause": "❚❚ Pause", "prev": "◀ Zurück", "next": "Nächster Zug ▶", "slow": "Langsam", "normal": "Normal", "fast": "Schnell", "restart": "Anfang", "edit": "Ändern", "color": ["weiß", "rot", "grün", "gelb", "orange", "blau"], "face": ["Oben", "Rechts", "Vorne", "Unten", "Links", "Hinten"], "hold": {"0": "Leg den Würfel auf den Tisch: Weiß oben, Grün zu dir.", "5": "Kipp den Würfel zu dir: Blau oben, Weiß zu dir.", "3": "Kipp ihn nochmal zu dir: Gelb oben, Blau zu dir.", "2": "Kipp ihn nochmal zu dir: Grün oben, Gelb zu dir.", "1": "Kipp ihn nach links: Rot oben, Gelb zu dir.", "4": "Kipp ihn 2-mal nach rechts: Orange oben, Gelb zu dir."}, "geste": {"0": ["Würfel liegt, Weiß oben", "Grün zu dir"], "5": ["Kipp den Würfel zu dir", "Blau oben, Weiß zu dir"], "3": ["Kipp ihn nochmal zu dir", "Gelb oben, Blau zu dir"], "2": ["Kipp ihn nochmal zu dir", "Grün oben, Gelb zu dir"], "1": ["Kipp ihn nach links", "Rot oben, Gelb zu dir"], "4": ["Kipp ihn 2-mal nach rechts", "Orange oben, Gelb zu dir"]}, "centreTop": "Mittelstein {c} oben", "putFace": "Leg den Würfel mit dieser Seite nach oben.", "stillShow": "Du zeigst noch die Seite mit dem Mittelstein {a}. Gebraucht wird der Mittelstein {b}.", "approach": "Geh mit dem Handy näher heran und richte die Felder am Raster aus.", "uniform": "Einfarbige Seite: Tippe auf Bestätigen, wenn es stimmt.", "dontMove": "Nicht bewegen…", "holdStill": "Halte das Handy ruhig über den Würfel.", "savedPhoto": "Seite gespeichert. Kipp den Würfel und fotografiere dann die obere Seite.", "savedLive": "Seite gespeichert. Kipp den Würfel wie in der Animation.", "scanDone": "Scan fertig. Prüfe jede Seite, korrigiere bei Bedarf mit dem Finger und tippe dann auf Lösen.", "noLive": "Live-Kamera ist hier nicht verfügbar. Fotografiere jede obere Seite, mittig und aus der Nähe.", "checkPhoto": "Prüfe die Farbpunkte und bestätige dann oder mach das Foto neu.", "flatPhone": "Handy flach über dem Würfel, die obere Seite im Raster.", "center": "Mittelstein {c}", "cell": "Feld {i}: {c}", "empty": "leer", "err": {"coin": "Diese Ecke hat drei Farben, die nicht zusammenpassen (rot umrandete Felder).", "coin-double": "Dieselbe Ecke kommt zweimal vor (rot umrandete Felder).", "arete": "Diese Kante hat zwei Farben, die nicht zusammenpassen (rot umrandete Felder).", "arete-double": "Dieselbe Kante kommt zweimal vor (rot umrandete Felder).", "twist": "Eine Ecke ist in sich verdreht: So kann der Würfel nicht gelöst werden. Prüfe die eingegebenen Ecken.", "flip": "Eine Kante ist umgedreht: So kann der Würfel nicht gelöst werden. Prüfe die eingegebenen Kanten.", "parite": "Zwei Steine sind vertauscht: So kann der Würfel nicht gelöst werden. Prüfe deine Eingabe."}, "left1": "Noch 1 Feld zu färben.", "leftN": "Noch {n} Felder zu färben.", "nine": "Jede Farbe muss 9-mal vorkommen. Hier: ", "bad": "Dieser Würfel kann nicht gelöst werden. Prüfe deine Eingabe.", "solved": "Dieser Würfel ist schon gelöst.", "faceTxt": ["Obere Seite (weiß)", "Rechte Seite (rot)", "Vordere Seite (grün)", "Untere Seite (gelb)", "Linke Seite (orange)", "Hintere Seite (blau)"], "turnTxt": ["1 Vierteldrehung im Uhrzeigersinn ↻", "2-mal drehen (halbe Drehung)", "1 Vierteldrehung gegen den Uhrzeigersinn ↺"], "goto": "Zu Zug {n}", "played": "{n} Züge gespielt", "done": "Würfel gelöst", "moveOf": "Zug {i} von {n}", "twice": "2-mal drehen: {k} Vierteldrehung", "first": "1.", "second": "2."}}[window.SV_LANG];
+</script>
+<script>
 (() => {
   const $ = id => document.getElementById(id);
-  const COLOR = ['blanc', 'rouge', 'vert', 'jaune', 'orange', 'bleu'];
-  const FACE = ['Haut', 'Droite', 'Devant', 'Bas', 'Gauche', 'Arrière'];
+  const T = window.SV_I, fmt = (s,o) => s.replace(/\{(\w)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+  document.documentElement.lang = window.SV_LANG; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[el.getAttribute('data-i')]; if(v) el.innerHTML = v; });
+  $('stepLabel').textContent = T.step1;
+  const COLOR = T.color;
+  const FACE = T.face;
   const ORDER = [0, 5, 3, 2, 1, 4]; // cube posé sur la table : même parcours pour la saisie au doigt et le scan
   const NEIGH = { 0: [5, 2, 4, 1], 5: [3, 0, 4, 1], 3: [2, 5, 4, 1], 2: [0, 3, 4, 1], 1: [0, 3, 2, 5], 4: [0, 3, 5, 2] }; // loin, côté vous, gauche, droite
   // Cube posé sur la table, regardé du dessus. On bascule le cube pour amener chaque face dessus.
-  const HOLD = {
-    0: 'Posez le cube sur la table : blanc dessus, vert côté vous.',
-    5: 'Basculez le cube vers vous : bleu dessus, blanc côté vous.',
-    3: 'Basculez encore vers vous : jaune dessus, bleu côté vous.',
-    2: 'Basculez encore vers vous : vert dessus, jaune côté vous.',
-    1: 'Basculez vers la gauche : rouge dessus, jaune côté vous.',
-    4: 'Basculez 2 fois vers la droite : orange dessus, jaune côté vous.'
-  };
+  const HOLD = T.hold;
   const SORDER = ORDER, SNEIGH = NEIGH, SHOLD = HOLD;
   // vue du dessus, la face bleue apparaît tournée d'un demi-tour : case i de la grille -> étiquette du cube
   const cellIdx = (f, i) => f*9 + (f === 5 ? 8 - i : i);
   // geste pour arriver à chaque face en suivant l'ordre : [flèche, consigne, repère]
-  const GESTE = {
-    0: ['', 'Cube posé, blanc dessus', 'Vert côté vous'],
-    5: ['down', 'Basculez le cube vers vous', 'Bleu dessus, blanc côté vous'],
-    3: ['down', 'Basculez encore vers vous', 'Jaune dessus, bleu côté vous'],
-    2: ['down', 'Basculez encore vers vous', 'Vert dessus, jaune côté vous'],
-    1: ['left', 'Basculez vers la gauche', 'Rouge dessus, jaune côté vous'],
-    4: ['right', 'Basculez 2 fois vers la droite', 'Orange dessus, jaune côté vous']
-  };
+  const GESTE = { 0:['',...T.geste[0]], 5:['down',...T.geste[5]], 3:['down',...T.geste[3]], 2:['down',...T.geste[2]], 1:['left',...T.geste[1]], 4:['right',...T.geste[4]] };
 
 
   const css = c => c < 0 ? 'var(--cx)' : `var(--c${c})`;
@@ -569,7 +564,7 @@ if (typeof module !== 'undefined') module.exports = Core;
       const k = cellIdx(curFace, i), c = fl[k];
       b.style.background = css(c);
       b.className = 'cell' + (c < 0 ? ' unset' : '') + (i === 4 ? ' center' : '') + (errs.includes(k) ? ' err' : '');
-      b.setAttribute('aria-label', i === 4 ? `Centre ${COLOR[curFace]}` : `Case ${i+1} : ${c < 0 ? 'vide' : COLOR[c]}`);
+      b.setAttribute('aria-label', i === 4 ? fmt(T.center,{c:COLOR[curFace]}) : fmt(T.cell,{i:i+1,c:c < 0 ? T.empty : COLOR[c]}));
     });
     swEls.forEach((b, c) => {
       b.setAttribute('aria-pressed', c === curColor);
@@ -583,15 +578,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   $('clear').onclick = () => { clearTimeout(advance); raw = {}; fl = blank(); errs = []; curFace = 0; $('msg').textContent = ''; render(); };
   $('example').onclick = () => { clearTimeout(advance); fl = Core.scramble(25); errs = []; $('msg').textContent = ''; render(); };
 
-  const ERR = {
-    'coin': 'Ce coin porte trois couleurs qui ne vont pas ensemble (cases entourées en rouge).',
-    'coin-double': 'Le même coin apparaît deux fois (cases entourées en rouge).',
-    'arete': 'Cette arête porte deux couleurs qui ne vont pas ensemble (cases entourées en rouge).',
-    'arete-double': 'La même arête apparaît deux fois (cases entourées en rouge).',
-    'twist': 'Un coin est pivoté sur lui-même : cube impossible à résoudre tel quel. Vérifiez la saisie des coins.',
-    'flip': 'Une arête est retournée : cube impossible à résoudre tel quel. Vérifiez la saisie des arêtes.',
-    'parite': 'Deux pièces sont échangées : cube impossible à résoudre tel quel. Vérifiez la saisie.'
-  };
+  const ERR = T.err;
   function fail(text, facelets, face) {
     errs = facelets || [];
     $('msg').className = 'msg';
@@ -603,19 +590,19 @@ if (typeof module !== 'undefined') module.exports = Core;
   $('solve').onclick = () => {
     clearTimeout(advance);
     const empty = fl.filter(c => c < 0).length;
-    if (empty) return fail(empty === 1 ? 'Il reste 1 case à colorier.' : `Il reste ${empty} cases à colorier.`, [], ORDER.find(f => !isFull(f)));
+    if (empty) return fail(empty === 1 ? T.left1 : fmt(T.leftN,{n:empty}), [], ORDER.find(f => !isFull(f)));
     const counts = [0, 0, 0, 0, 0, 0];
     fl.forEach(c => counts[c]++);
     const wrong = counts.map((n, c) => n !== 9 ? `${COLOR[c]} ${n} fois` : '').filter(Boolean);
-    if (wrong.length) return fail('Chaque couleur doit apparaître 9 fois. Ici : ' + wrong.join(', ') + '.');
+    if (wrong.length) return fail(T.nine + wrong.join(', ') + '.');
     const btn = $('solve');
-    btn.disabled = true; btn.textContent = 'Calcul en cours…';
+    btn.disabled = true; btn.textContent = T.computing;
     setTimeout(() => {
       let sol = null, err = null;
       try { sol = Core.solve(fl, 700); } catch (e) { err = e; }
-      btn.disabled = false; btn.textContent = 'Résoudre';
-      if (err) return fail(ERR[err.code] || 'Ce cube ne peut pas être résolu. Vérifiez la saisie.', err.facelets);
-      if (!sol.length) return fail('Ce cube est déjà résolu.');
+      btn.disabled = false; btn.textContent = T.solve;
+      if (err) return fail(ERR[err.code] || T.bad, err.facelets);
+      if (!sol.length) return fail(T.solved);
       errs = []; $('msg').textContent = '';
       startPlayer(sol);
     }, 40);
@@ -632,7 +619,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     const b = document.createElement('button');
     b.className = 'tab'; b.type = 'button';
     b.innerHTML = `<i style="background:${css(f)}"></i>${COLOR[f][0].toUpperCase() + COLOR[f].slice(1)}`;
-    b.onclick = () => { scanFace = f; resetDetect(); renderScan('Posez le cube avec cette face dessus.'); showTurn(false); };
+    b.onclick = () => { scanFace = f; resetDetect(); renderScan(T.putFace); showTurn(false); };
     $('scanTabs').append(b); scanTabEls[f] = b;
   });
 
@@ -644,7 +631,7 @@ if (typeof module !== 'undefined') module.exports = Core;
   function showTurn(inOrder) {
     turnTimers.forEach(clearTimeout); turnTimers = [];
     const idx = SORDER.indexOf(scanFace), roll = inOrder && idx > 0 ? ROLL[scanFace] : '';
-    const g = inOrder ? GESTE[scanFace] : ['', `Centre ${COLOR[scanFace]} dessus`, GESTE[scanFace][2].split(', ').pop()];
+    const g = inOrder ? GESTE[scanFace] : ['', fmt(T.centreTop,{c:COLOR[scanFace]}), GESTE[scanFace][2].split(', ').pop()];
     $('gArrow').setAttribute('class', g[0] || 'none');
     $('gVerb').textContent = g[1]; $('gKeep').textContent = g[2];
     const box = $('rollbox'), S = Math.round(cam.clientWidth * 0.56), half = S / 2;
@@ -804,12 +791,12 @@ if (typeof module !== 'undefined') module.exports = Core;
     const bar = $('bar'), status = $('scanStatus');
     const centre = lab(ema[4]);
     const seen = SORDER.find(f => f !== scanFace && raw[f] && dist(centre, lab(raw[f][4])) < 60);
-    if (seen !== undefined && uniform >= 8) { stable = 0; bar.style.width = '0'; status.textContent = `Vous montrez encore la face à centre ${COLOR[seen]}. Il faut le centre ${COLOR[scanFace]}.`; return; }
-    if (uniform < 8) { stable = 0; bar.style.width = '0'; status.textContent = 'Approchez le téléphone et alignez les cases sur la grille.'; return; }
+    if (seen !== undefined && uniform >= 8) { stable = 0; bar.style.width = '0'; status.textContent = fmt(T.stillShow,{a:COLOR[seen],b:COLOR[scanFace]}); return; }
+    if (uniform < 8) { stable = 0; bar.style.width = '0'; status.textContent = T.approach; return; }
     const same = cls.every(c => c === cls[0]);
     stable = motion < 34 && !same ? stable + 1 : 0;
     bar.style.width = Math.min(100, stable / 6 * 100) + '%';
-    status.textContent = same ? 'Face unie : touchez Valider si c\'est correct.' : stable >= 1 ? 'Ne bougez plus…' : 'Tenez le téléphone immobile au-dessus du cube.';
+    status.textContent = same ? T.uniform : stable >= 1 ? T.dontMove : T.holdStill;
     if (stable >= 6) capture();
   }
   function capture() {
@@ -827,7 +814,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     const follows = SORDER.indexOf(next) === from + 1;
     scanFace = next;
     resetDetect(); showTurn(follows);
-    renderScan(photoMode ? 'Face enregistrée. Basculez le cube, puis photographiez la face du dessus.' : 'Face enregistrée. Basculez le cube comme sur l\'animation.');
+    renderScan(photoMode ? T.savedPhoto : T.savedLive);
   }
   function closeScan(complete) {
     clearInterval(scanTimer); scanTimer = null; turnTimers.forEach(clearTimeout); cam.classList.remove('turn');
@@ -835,19 +822,19 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (complete) rebalance();
     errs = []; curFace = 0;
     $('msg').className = 'msg info';
-    $('msg').textContent = complete ? 'Scan terminé. Vérifiez chaque face, corrigez au doigt si besoin, puis touchez Résoudre.' : '';
+    $('msg').textContent = complete ? T.scanDone : '';
     setStep(1); render();
   }
   function photoFallback() {
     photoMode = true; $('photoLbl').hidden = false; video.hidden = true;
     resetDetect();
-    renderScan('Caméra en direct indisponible ici. Photographiez chaque face du dessus, bien centrée et en gros plan.');
+    renderScan(T.noLive);
   }
   $('photo').onchange = e => {
     const file = e.target.files[0]; e.target.value = '';
     if (!file) return;
     const url = URL.createObjectURL(file);
-    shot.onload = () => { shot.hidden = false; showDetected(sample(shot, shot.naturalWidth, shot.naturalHeight)); $('scanStatus').textContent = 'Vérifiez les pastilles de couleur, puis validez ou reprenez la photo.'; };
+    shot.onload = () => { shot.hidden = false; showDetected(sample(shot, shot.naturalWidth, shot.naturalHeight)); $('scanStatus').textContent = T.checkPhoto; };
     shot.src = url;
   };
   $('scanOpen').onclick = () => {
@@ -855,7 +842,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     if (SORDER.every(f => raw[f])) raw = {};
     scanFace = SORDER.find(f => !raw[f]);
     photoMode = false; video.hidden = false; shot.hidden = true; $('photoLbl').hidden = true;
-    resetDetect(); setStep(3); renderScan('Téléphone à plat au-dessus du cube, la face du dessus dans la grille.');
+    resetDetect(); setStep(3); renderScan(T.flatPhone);
     showTurn(scanFace === SORDER[0]);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return photoFallback();
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
@@ -932,14 +919,14 @@ if (typeof module !== 'undefined') module.exports = Core;
   }
 
   // ---------- Étape 2 : lecture de la solution ----------
-  const FACE_TXT = ['Face du haut (blanche)', 'Face de droite (rouge)', 'Face de devant (verte)', 'Face du bas (jaune)', 'Face de gauche (orange)', 'Face arrière (bleue)'];
-  const TURN_TXT = ['1 quart de tour, sens horaire ↻', 'Tournez 2 fois (demi-tour)', '1 quart de tour, sens inverse ↺'];
+  const FACE_TXT = T.faceTxt;
+  const TURN_TXT = T.turnTxt;
   let sol = [], startFl, cur, pos = 0, busy = false, playing = false, speed = 1300, timer = null;
   const chipEls = [];
 
   function setStep(n) {
     $('saisie').hidden = n !== 1; $('resolution').hidden = n !== 2; $('scan').hidden = n !== 3;
-    $('stepLabel').textContent = n === 1 ? 'Étape 1 sur 2 · Couleurs' : n === 3 ? 'Étape 1 sur 2 · Scan' : `Étape 2 sur 2 · ${sol.length} coups`;
+    $('stepLabel').textContent = n === 1 ? T.step1 : n === 3 ? T.stepScan : fmt(T.step2,{n:sol.length});
     window.scrollTo(0, 0);
     if (n === 2) fit();
   }
@@ -949,7 +936,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     sol.forEach((m, i) => {
       const b = document.createElement('button');
       b.className = 'chip'; b.type = 'button'; b.textContent = Core.moveName(m);
-      b.setAttribute('aria-label', `Aller au coup ${i+1}`);
+      b.setAttribute('aria-label', fmt(T.goto,{n:i+1}));
       b.onclick = () => jump(i);
       chips.append(b); chipEls.push(b);
     });
@@ -959,14 +946,14 @@ if (typeof module !== 'undefined') module.exports = Core;
   function show(part) {
     const turn = $('turn');
     if (pos >= sol.length) {
-      $('mv').textContent = '✓'; $('count').textContent = `${sol.length} coups joués`;
-      $('what').textContent = 'Cube résolu'; turn.textContent = ''; turn.className = 'turn';
+      $('mv').textContent = '✓'; $('count').textContent = fmt(T.played,{n:sol.length});
+      $('what').textContent = T.done; turn.textContent = ''; turn.className = 'turn';
     } else {
       const m = sol[pos], twice = m % 3 === 1;
       $('mv').textContent = Core.moveName(m);
-      $('count').textContent = `Coup ${pos+1} sur ${sol.length}`;
+      $('count').textContent = fmt(T.moveOf,{i:pos+1,n:sol.length});
       $('what').textContent = FACE_TXT[(m/3)|0];
-      turn.textContent = twice && part ? `Tournez 2 fois : ${part === 1 ? '1er' : '2e'} quart de tour` : TURN_TXT[m % 3];
+      turn.textContent = twice && part ? fmt(T.twice,{k:part === 1 ? T.first : T.second}) : TURN_TXT[m % 3];
       turn.className = 'turn' + (twice ? ' twice' : '');
     }
     chipEls.forEach((b, k) => { b.className = 'chip' + (k < pos ? ' done' : '') + (k === pos ? ' cur' : ''); });
@@ -975,7 +962,7 @@ if (typeof module !== 'undefined') module.exports = Core;
     $('prev').disabled = pos === 0;
     $('next').disabled = pos >= sol.length;
     $('play').disabled = pos >= sol.length;
-    $('play').textContent = playing ? '❚❚ Pause' : '▶ Résolution automatique';
+    $('play').textContent = playing ? T.pause : T.play;
   }
   function stopPlay() { playing = false; clearTimeout(timer); }
   function step(dir) {
