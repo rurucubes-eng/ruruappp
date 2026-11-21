@@ -1,4 +1,112 @@
+/** @jsxRuntime classic */
+/** @jsx jsxIco */
+/** @jsxFrag React.Fragment */
 import React, { useState, useEffect, useRef, useMemo } from "react";
+/* ─── Icônes au trait (remplacent les emojis de l'interface) ─────
+   Tous les textes affichés passent par h() : un emoji connu y est
+   remplacé par une icône fine, de la couleur du texte. */
+const ICO = {
+  trophy:'<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',
+  cube:'<path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M12 12l8.5-4.75M12 12v9.5M12 12L3.5 7.25"/>',
+  tap:'<path d="M9 9l11 4.5-4.6 1.9L13.5 20z"/><path d="M5 5l2 2M3.5 10H6M10 3.5V6"/>',
+  hourglass:'<path d="M6 2.5h12M6 21.5h12M7 2.5v4l5 5.5-5 5.5v4M17 2.5v4L12 12l5 5.5v4"/>',
+  sparkles:'<path d="M11 3l1.9 4.9 4.9 1.9-4.9 1.9L11 16.6l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+  flag:'<path d="M5 21.5V3M5 3.5h12.5l-2.5 4 2.5 4H5"/>',
+  swords:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 6.5L13 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.6 6.6C3.9 8.3 2.5 12 2.5 12s3.5 6 9.5 6c1.8 0 3.3-.5 4.6-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  bolt:'<path d="M13 2.5L4.5 14H11l-1 7.5L19.5 10H13z"/>',
+  star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>',
+  chart:'<path d="M5 20V11M11 20V5M17 20v-6M3 20.5h18"/>',
+  hash:'<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
+  shuffle:'<path d="M16 3.5h4.5V8M4 20L20.5 3.5M20.5 16v4.5H16M15 15l5.5 5.5M4 4l5 5"/>',
+  calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',
+  bulb:'<path d="M9 18.5h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8V16.5h7.6v-2.2A6.5 6.5 0 0 0 12 2.5z"/>',
+  dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.3" cy="8.3" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.7" cy="15.7" r="1.2" fill="currentColor"/>',
+  alarm:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M5 3L2 6M22 6l-3-3"/>',
+  medal:'<path d="M7.5 2.5l3 6M16.5 2.5l-3 6"/><circle cx="12" cy="15" r="6"/><path d="M12 12.5v5"/>',
+  gamepad:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6L2 15a3 3 0 0 0 5.4 2L9 15h6l1.6 2a3 3 0 0 0 5.4-2l-.7-6.4A4 4 0 0 0 17.3 5z"/>',
+  cap:'<path d="M22 9.5L12 4.5 2 9.5l10 5 10-5zM6 11.5v5c3 2.2 9 2.2 12 0v-5M22 9.5v6"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.6-4.6"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+  stopwatch:'<circle cx="12" cy="14" r="7.5"/><path d="M12 10.5V14l2 1.5M9.5 2.5h5M12 2.5v4M18.5 7.5l1.5-1.5"/>',
+  phone:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  play:'<path d="M7.5 4.5v15l12-7.5z"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8M14.5 7H21v6.5"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.5L22 7H6"/>',
+  globe:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>',
+  type:'<path d="M4.5 7V4.5h15V7M9 19.5h6M12 4.5v15"/>',
+  flame:'<path d="M12 21.5c3.9 0 7-2.9 7-6.8 0-3.7-2.6-5.6-3.8-8.7-1 1.9-2.1 2.7-3.7 2.9.2-2.3-.6-4.6-2.5-6.4.1 4.2-4 6.2-4 11.6 0 4 3.1 7.4 7 7.4z"/>',
+  moon:'<path d="M20.5 13.5A8.5 8.5 0 1 1 10.5 3.5a6.6 6.6 0 0 0 10 10z"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20.5v-.5a6.5 6.5 0 0 1 13 0v.5M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20.5V20a6.5 6.5 0 0 0-4-6"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 2-2.8 2.6-2.8 4M12 17.5h.01"/>',
+  rotate:'<path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1L20.5 8.5M20.5 3.5v5h-5"/>',
+  repeat:'<path d="M17 2.5l3.5 3.5L17 9.5M3.5 11v-1A4 4 0 0 1 7.5 6h13M7 21.5L3.5 18 7 14.5M20.5 13v1a4 4 0 0 1-4 4h-13"/>',
+  home:'<path d="M3 10.5L12 3l9 7.5M5.5 9v12h13V9M10 21v-6h4v6"/>',
+  check:'<circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16.2 9"/>',
+  alert:'<path d="M12 3.5L2.5 20.5h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  book:'<path d="M2.5 4.5h6.5a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2.5zM21.5 4.5H15a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7.5z"/>',
+  trash:'<path d="M3.5 6h17M8.5 6V3.5h7V6M6 6l1 15h10l1-15"/>',
+  hand:'<path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10M10 10V4a1.5 1.5 0 0 1 3 0v6M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8.5a1.5 1.5 0 0 1 3 0V14a7.5 7.5 0 0 1-7.5 7.5c-2.3 0-3.9-1-5.1-2.8L3.6 14a1.5 1.5 0 0 1 2.5-1.7L7 13.5"/>',
+  film:'<circle cx="12" cy="12" r="9.5"/><path d="M10 8.3v7.4l6-3.7z"/>',
+  clipboard:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 2.5h6v4H9z"/>',
+  share:'<path d="M12 3v12.5M7.5 7.5L12 3l4.5 4.5M4.5 13.5v7h15v-7"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  square:'<rect x="4" y="4" width="16" height="16" rx="2.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/>',
+  crown:'<path d="M3.5 18.5h17M3.5 7l4.5 5L12 5l4 7 4.5-5-2 11.5h-13z"/>',
+  megaphone:'<path d="M3.5 10.5v3.5l11 5V5.5zM14.5 8.5a3.5 3.5 0 0 1 0 7M6.5 14.8V19a2 2 0 0 0 4 0v-2.8"/>',
+  gift:'<rect x="3.5" y="8" width="17" height="4.5" rx="1"/><path d="M5 12.5v8.5h14v-8.5M12 8v13M12 8S10.3 3 7.6 4.3C5.6 5.3 8 8 12 8zM12 8s1.7-5 4.4-3.7C18.4 5.3 16 8 12 8z"/>',
+  compass:'<circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  feather:'<path d="M20 4C12 4 6 10 6 18v2.5M6 20.5l8-8M10.5 15.5H16c2-2 4-6 4-11.5"/>',
+  speed1:'<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18L7.5 13.5"/>',
+  speed2:'<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l-2-6.3"/>',
+  speed3:'<path d="M3.5 18a8.5 8.5 0 1 1 17 0"/><path d="M12 18l3-6"/>',
+  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/>',
+};
+const EMO = { "👨‍👩‍👧":"users","🏆":"trophy","🧩":"cube","👆":"tap","⏳":"hourglass","⌛":"hourglass","🎉":"sparkles","✨":"sparkles","🎯":"target","🏁":"flag",
+  "⚔️":"swords","⚔":"swords","🙈":"eyeoff","⚡":"bolt","⭐":"star","😈":"flame","📊":"chart","🔢":"hash","🔀":"shuffle","🗓️":"calendar","🗓":"calendar","💡":"bulb","🎲":"dice",
+  "⏰":"alarm","🎖️":"medal","🎖":"medal","🥇":"medal","🥈":"medal","🥉":"medal","🎮":"gamepad","🎓":"cap","🔍":"search","🔎":"search","🔒":"lock","⏱️":"stopwatch","⏱":"stopwatch",
+  "📲":"phone","📱":"phone","🚀":"play","📈":"trend","💪":"trend","🛒":"cart","🌍":"globe","🌐":"globe","🔤":"type","🔥":"flame","🧠":"bulb","🌙":"moon","🔗":"link","🕐":"clock",
+  "🤝":"users","❓":"help","🎨":"cube","🌀":"rotate","🧊":"cube","👾":"cube","🐌":"speed1","🚶":"speed2","🏃":"speed3","🔁":"repeat","🔃":"repeat","🏠":"home","✅":"check",
+  "⚠️":"alert","⚠":"alert","📖":"book","🗑️":"trash","🗑":"trash","✋":"hand","🎬":"film","📋":"clipboard","📤":"share","📣":"megaphone","👉":"arrow","➕":"plus","🔲":"square","👑":"crown",
+  "🎁":"gift","🧭":"compass","🎂":"calendar","🕊️":"feather","🕊":"feather","🏗️":"cube","🏗":"cube" };
+const EMO_RE = new RegExp("("+Object.keys(EMO).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\uFE0F?","gu");
+function Ic({ n, size="1.05em", style }){
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+    aria-hidden="true" style={{display:"inline-block",verticalAlign:"-0.17em",flexShrink:0,...style}} dangerouslySetInnerHTML={{__html:ICO[n]||""}}/>;
+}
+function icoText(str){
+  EMO_RE.lastIndex = 0;
+  if(!EMO_RE.test(str)) return str;
+  EMO_RE.lastIndex = 0;
+  const out=[]; let last=0, m, k=0;
+  while((m=EMO_RE.exec(str))){
+    if(m.index>last) out.push(str.slice(last,m.index));
+    out.push(React.createElement(Ic,{key:"ic"+(k++),n:EMO[m[1]]}));
+    last = m.index+m[0].length;
+  }
+  if(last<str.length) out.push(str.slice(last));
+  return out;
+}
+const NO_ICO = { option:1, textarea:1, title:1, style:1, script:1, text:1, tspan:1 };
+function icoChild(c){
+  if(typeof c==="string") return icoText(c);
+  if(Array.isArray(c)) return c.map(x=>{ if(typeof x!=="string") return x; const r=icoText(x); return Array.isArray(r)?React.createElement(React.Fragment,null,...r):r; });
+  return c;
+}
+/* fabrique JSX : comme React.createElement, avec les emojis remplacés */
+function jsxIco(type, props, ...children){
+  if(typeof type==="string" && !NO_ICO[type] && children.length){
+    const nc=[];
+    for(const c of children){ const r=icoChild(c); if(Array.isArray(r) && typeof c==="string") nc.push(...r); else nc.push(r); }
+    return React.createElement(type, props, ...nc);
+  }
+  return React.createElement(type, props, ...children);
+}
+
 
 /* ─── Imports des assets (images) ─────────────────────────────── */
 import RURU_LOGO from "./assets/ruru_logo.webp";
@@ -462,7 +570,81 @@ const PAL = { ...THEMES.dark };
 /* Écrans « principaux » : la barre de navigation ne s'affiche que là.
    Pendant une partie (face, reverse, blind, daily, duel, chrono) elle est
    masquée pour ne jamais cacher la face du cube. */
-const NAV_SCREENS = ["univers","civi","savants","tuto","progress"];
+const NAV_SCREENS = ["univers","civi","savants","tuto","progress","home"];
+
+/* ─── Bouton / geste « retour » du téléphone ─────────────────────
+   Chaque écran ouvert (et chaque sous-page : étape du tuto, fiche, fenêtre)
+   ajoute une entrée dans l'historique du navigateur. Le retour du téléphone
+   revient donc à l'écran précédent au lieu de quitter l'appli. */
+const NAVH = { stack:[{t:"s",s:"home"}], setScreen:null, inited:false, seq:0, dir:"fwd" };
+function navTop(){ return NAVH.stack[NAVH.stack.length-1]; }
+function navTopScreen(){ for(let i=NAVH.stack.length-1;i>=0;i--) if(NAVH.stack[i].t==="s") return NAVH.stack[i].s; return "home"; }
+function navInit(setScreen){
+  NAVH.setScreen = setScreen;
+  if(NAVH.inited) return;
+  NAVH.inited = true;
+  try{ history.replaceState({rr:0}, ""); }catch(e){}
+  window.addEventListener("popstate", e=>{
+    let d = (e.state && typeof e.state.rr==="number") ? e.state.rr : 0;
+    const len = NAVH.stack.length;
+    if(d >= len-1){ /* déjà synchronisé (retour lancé par l'appli) */
+      if(d > len-1){ try{ history.replaceState({rr:len-1}, ""); }catch(err){} }
+      NAVH.setScreen && NAVH.setScreen(navTopScreen());
+      return;
+    }
+    /* vrai retour du téléphone : on ferme ce qui est au-dessus */
+    NAVH.dir = "back";
+    const removed = NAVH.stack.slice(d+1).reverse();
+    NAVH.stack.length = d+1;
+    removed.forEach(l=>{ if(l.t==="l" && l.alive){ l.alive=false; try{ l.close(); }catch(err){} } });
+    /* une sous-page qui n'existe plus : on la saute */
+    if(navTop().t==="l" && !navTop().alive && NAVH.stack.length>1){ NAVH.stack.length -= 1; try{ history.back(); }catch(err){} }
+    NAVH.setScreen && NAVH.setScreen(navTopScreen());
+  });
+}
+function navGo(s){
+  const cur = navTopScreen();
+  if(s===cur){ return; }
+  /* écran déjà ouvert plus bas dans la pile → on y revient */
+  let idx = -1;
+  for(let i=NAVH.stack.length-1;i>=0;i--){ if(NAVH.stack[i].t==="s" && NAVH.stack[i].s===s){ idx=i; break; } }
+  if(idx>=0){
+    const k = NAVH.stack.length-1-idx;
+    NAVH.dir = "back";
+    NAVH.stack.slice(idx+1).forEach(l=>{ if(l.t==="l") l.alive=false; });
+    NAVH.stack.length = idx+1;
+    NAVH.setScreen && NAVH.setScreen(s);
+    try{ history.go(-k); }catch(e){}
+    return;
+  }
+  NAVH.dir = "fwd";
+  NAVH.stack.push({t:"s",s});
+  try{ history.pushState({rr:NAVH.stack.length-1}, ""); }catch(e){}
+  NAVH.setScreen && NAVH.setScreen(s);
+}
+/* revenir à l'écran précédent (comme le retour du téléphone) */
+function navBack(){
+  for(let i=NAVH.stack.length-2;i>=0;i--){ if(NAVH.stack[i].t==="s"){ navGo(NAVH.stack[i].s); return; } }
+  navGo("home");
+}
+/* Sous-page (étape, fiche, fenêtre) : le retour du téléphone la ferme */
+function useBackLayer(open, close){
+  const closeRef = useRef(close); closeRef.current = close;
+  useEffect(()=>{
+    if(!open) return;
+    const layer = {t:"l", id:++NAVH.seq, alive:true, close:()=>closeRef.current&&closeRef.current()};
+    NAVH.stack.push(layer);
+    try{ history.pushState({rr:NAVH.stack.length-1}, ""); }catch(e){}
+    return ()=>{
+      if(!layer.alive) return;            /* déjà fermée par le retour */
+      layer.alive = false;
+      if(navTop()===layer){               /* fermée par un bouton de l'appli */
+        NAVH.stack.length -= 1;
+        try{ history.back(); }catch(e){}
+      }
+    };
+  },[open]);
+}
 function shade(hex, amt){
   const n=parseInt(hex.slice(1),16);
   let r=(n>>16)+amt, g=((n>>8)&255)+amt, b=(n&255)+amt;
@@ -471,6 +653,7 @@ function shade(hex, amt){
 }
 
 /* ─── Traductions ─────────────────────────────────────────────── */
+const LANG_OF = t => ({"fr-FR":"fr","en-GB":"en","de-DE":"de"})[t&&t.dateLoc] || "fr";
 const TR = {
   fr: {
     slogan:"L'ordre naît du chaos",
@@ -571,7 +754,7 @@ const TR = {
     instIos:["1. Touche le bouton Partager ⬆️ en bas de Safari (ou en haut sur iPad).","2. Fais défiler et choisis « Sur l'écran d'accueil ».","3. Touche « Ajouter » : l'icône RUR'U' apparaît avec tes autres applis."],
     instAndroid:["1. Touche le menu ⋮ en haut à droite de Chrome.","2. Choisis « Installer l'application » (ou « Ajouter à l'écran d'accueil »).","3. Confirme : l'icône RUR'U' apparaît avec tes autres applis."],
     tapHalf:"Tape ton côté quand ton cube est fini",
-    dateLoc:"fr-FR", go:"🚀 GO !", replay:"↻ Rejouer", menu:"← Accueil", chronoPickCube:"CHOISIS TON CUBE",
+    dateLoc:"fr-FR", tutoShort:"Tuto", go:"🚀 GO !", replay:"↻ Rejouer", menu:"← Accueil", chronoPickCube:"CHOISIS TON CUBE",
     tapGrid:"👆 Touche l'écran pour arrêter",
     tapCube:"👆 Touche l'écran quand c'est résolu",
     cubeReady:"Chrono résolution complète", cubePlay:"Résous tout ton cube !", cubeDone:"Bravo ! 🎉",
@@ -630,7 +813,7 @@ const TR = {
     uBest:"Meilleur temps", uGames:"Parties", uStreak:"Jours de défi", uSeeProgress:"Voir ma progression",
     uGroupSolo:"Seul contre le chrono", uGroupDuo:"À deux", uGroupDisc:"Découvrir", uNew:"Nouveau",
     uNextDaily:"Nouveau défi dans {h} h {m} min", uDailyTodo:"À faire aujourd'hui",
-    hcChooseCube:"CHOISIS TON CUBE", hcDiscover:"CONTENU INTERACTIF", hcPlay:"JOUER", hcConsult:"CONSULTER",
+    hcResume:"REPRENDRE", hcNames:{monstro:"Monstrocube",classic:"Classique",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Scientifiques",civi:"Civilisations",tuto:"Tutoriel",chrono:"Chrono",splitrace:"60s Split Race",drills:"Entraînement"}, hcChooseCube:"CHOISIS TON CUBE", hcDiscover:"CONTENU INTERACTIF", hcPlay:"JOUER", hcConsult:"CONSULTER",
     hcTraining:"ENTRAÎNEMENT",
     hcMonstroSub:"Amuse-toi\net progresse", hcClassicSub:"Résous la face\nau chrono", hcSudoSub:"Logique\net réflexion",
     hcTuto:"RUR'U' TUTORIEL", hcTutoSub:"Apprends à jouer pas à pas",
@@ -641,7 +824,7 @@ const TR = {
     hcShopText:"Découvre le Monstrocube et le Sudocube sur notre site.",
     hcShopBtn:"Commander sur rurucube.com",
     hcTagline:"RÉFLÉCHIR · JOUER · PROGRESSER",
-    navHome:"Accueil", navTuto:"Comment jouer",
+    navHome:"Accueil", navTuto:"Comment jouer", navProgress:"Progression",
     tutoIntro:"Prends ton cube en main et suis les étapes dans l'ordre : chaque formule est animée en 3D, coup par coup.",
     tutoMeta:["8 étapes","Méthode débutant","≈ 30 min"], tutoProgress:"{n} / 8 étapes vues", tutoStart:"Commencer le tutoriel", tutoContinue:"Continuer : étape {n}",
     tutoAllDone:"Revoir le grand final", tutoGroups:["Avant de commencer","L'étage blanc","L'étage du milieu","L'étage jaune"],
@@ -883,7 +1066,7 @@ const TR = {
     instIos:["1. Tap the Share button ⬆️ at the bottom of Safari (top on iPad).","2. Scroll and choose \"Add to Home Screen\".","3. Tap \"Add\": the RUR'U' icon shows up with your other apps."],
     instAndroid:["1. Tap the ⋮ menu at the top right of Chrome.","2. Choose \"Install app\" (or \"Add to Home screen\").","3. Confirm: the RUR'U' icon shows up with your other apps."],
     tapHalf:"Tap your side when your cube is done",
-    dateLoc:"en-GB", go:"🚀 GO!", replay:"↻ Replay", menu:"← Home", chronoPickCube:"PICK YOUR CUBE",
+    dateLoc:"en-GB", tutoShort:"Tutorial", go:"🚀 GO!", replay:"↻ Replay", menu:"← Home", chronoPickCube:"PICK YOUR CUBE",
     tapGrid:"👆 Tap the screen to stop",
     tapCube:"👆 Tap the screen when solved",
     cubeReady:"Full solve timer", cubePlay:"Solve your whole cube!", cubeDone:"Well done! 🎉",
@@ -942,7 +1125,7 @@ const TR = {
     uBest:"Best time", uGames:"Games", uStreak:"Challenge days", uSeeProgress:"See my progress",
     uGroupSolo:"Solo against the clock", uGroupDuo:"Two players", uGroupDisc:"Discover", uNew:"New",
     uNextDaily:"New challenge in {h} h {m} min", uDailyTodo:"To do today",
-    hcChooseCube:"CHOOSE YOUR CUBE", hcDiscover:"INTERACTIVE CONTENT", hcPlay:"PLAY", hcConsult:"EXPLORE",
+    hcResume:"CONTINUE", hcNames:{monstro:"Monstrocube",classic:"Classic",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Scientists",civi:"Civilisations",tuto:"Tutorial",chrono:"Chrono",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"CHOOSE YOUR CUBE", hcDiscover:"INTERACTIVE CONTENT", hcPlay:"PLAY", hcConsult:"EXPLORE",
     hcTraining:"TRAINING",
     hcMonstroSub:"Have fun\nand improve", hcClassicSub:"Solve the face\nagainst the clock", hcSudoSub:"Logic\nand focus",
     hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Learn to play step by step",
@@ -953,7 +1136,7 @@ const TR = {
     hcShopText:"Discover the Monstrocube and the Sudocube on our site.",
     hcShopBtn:"Order on rurucube.com",
     hcTagline:"THINK · PLAY · IMPROVE",
-    navHome:"Home", navTuto:"How to play",
+    navHome:"Home", navTuto:"How to play", navProgress:"Progress",
     tutoIntro:"Grab your cube and follow the steps in order: every algorithm is animated in 3D, move by move.",
     tutoMeta:["8 steps","Beginner method","≈ 30 min"], tutoProgress:"{n} / 8 steps seen", tutoStart:"Start the tutorial", tutoContinue:"Continue: step {n}",
     tutoAllDone:"Watch the grand finale again", tutoGroups:["Before you start","The white layer","The middle layer","The yellow layer"],
@@ -1096,6 +1279,318 @@ const TR = {
     nudge:"Loving this? Monstrocube makes it even more fun 🟢",
     nudgeBtn:"Discover →",
   },
+  de: {
+    slogan:"Ordnung aus dem Chaos",
+    chooseCube:"Dein Würfel", chooseMode:"Deine Herausforderung",
+    classic:"Klassik", monstro:"Monstro", sudo:"Sudo",
+    illusion:"Illusion", illusionSub:"Muster, die das Auge täuschen",
+    hcIllusionSub:"Wahrnehmung\nund Konzentration",
+    hcChess3dSub:"Komplett lösen\nZeit, Duell & 3D",
+    chesscube:"RUR'U' Chess", chesscubeSub:"Eine riesige Schachfigur auf jeder Seite",
+    chesscubeRuleTitle:"♞ Der RUR'U' Chess-Würfel", chesscubeRule:"Jede Seite trägt eine große Schachfigur (Springer, König, Dame, Läufer, Turm, Bauer). Der Würfel ist gelöst, wenn alle 6 Bilder vollständig und aufrecht sind, Mittelsteine inklusive. Hier löst du ihn komplett: Zeitmessung, Countdown, Duell oder 3D-Würfel.",
+    sudomono:"Sudocube Mono", sudomonoSub:"Das gleiche Muster auf allen 6 Seiten", hcSudomonoSub:"Komplett lösen\nZeit & Duell",
+    sudomonoRuleTitle:"🔢 Der Sudocube Mono", sudomonoRule:"Alle 6 Seiten tragen das gleiche Muster. Der Würfel ist gelöst, wenn jede Seite die Ziffern 1 bis 9 der Reihe nach zeigt, alle aufrecht. Hier löst du ihn komplett: Zeitmessung, Countdown, Duell oder 3D-Würfel.",
+    revChronoTile:"REVERSE-TIMER", revChronoSub:"Löse den ganzen Würfel, bevor die Zeit abläuft", revChronoPick:"Zeitlimit",
+    revChronoReady:"Verdrehe deinen Würfel, wähle dein Zeitlimit und tippe auf GO", revChronoLeft:"verbleibend",
+    revChronoFail:"Zeit abgelaufen!", revChronoWin:"Rechtzeitig gelöst!", revChronoWins:"Erfolge",
+    duelSolveSub:"Komplett lösen · 1 gegen 1", ctxDuelSolve:"Löst eure Würfel! Tippe auf deinen Knopf, sobald deiner gelöst ist",
+    duelSolveRules:["Jeder verdreht den Würfel des anderen","Bei GO löst du deinen ganzen Würfel","Tippe auf FERTIG, sobald dein Würfel gelöst ist","Nicht wirklich gelöst? Tippe auf die Zeit des Spielers → +30 s 😈","Die schnellste Gesamtzeit nach 3 Runden gewinnt!"],
+    sudo3dTitle:"SUDOCUBE 3D",
+    cube3dTitle:"KLASSIK 3D", cube3dTile:"3D-WÜRFEL", cube3dSub:"Mit dem Finger auf dem Bildschirm lösen",
+    duelSolveTile:"LÖSE-DUELL", knowSolveTitle:"Den Würfel lösen", knowChronoSub:"Komplettlösung auf Zeit",
+    randomScrambleTitle:"Verdrehen", randomScramble:"Verdrehe deinen Würfel ganz nach Lust und Laune: Du musst keiner Verdreh-Folge folgen.",
+    ch3Move:"Zug", ch3Moves:"Züge", ch3Solved:"Gelöst", ch3Mixed:"Verdreht", ch3Win:"Bravo, Würfel gelöst!",
+    ch3Loading:"3D-Würfel wird geladen…", ch3Error:"Der 3D-Würfel konnte nicht geladen werden. Prüfe deine Internetverbindung und öffne die Seite dann erneut.",
+    ch3Hint:"Wische auf dem Würfel, um eine Ebene zu drehen · daneben wischen, um ihn anzuschauen",
+    ch3Scramble:"Verdrehen", ch3Undo:"Zurück", ch3Reset:"Neu", ch3Flip:"Umdrehen", ch3Recenter:"Zentrieren", ch3Left:"Würfel nach links drehen", ch3Right:"Würfel nach rechts drehen", ch3Up:"Würfel nach oben kippen", ch3Down:"Würfel nach unten kippen",
+    hcAlgosSub:"F2L, OLL, PLL\nAnfänger oder komplett",
+    alTitle:"ALGOS", alSub:"Alle CFOP-Algorithmen, mit einem Schema für jeden Fall.",
+    alSimple:"Anfänger", alSimpleSub:"24 Algos · 2-Look", alAdv:"Fortgeschritten", alAdvSub:"119 Algos · komplett",
+    alCases:"Fälle", alLearned:"gelernt", alIsLearned:"Gelernt!", alMarkLearned:"Als gelernt markieren", alAlt:"ALTERNATIVE",
+    alNotation:"So liest du die Notation",
+    alNotationRows:[["R","Rechte Seite eine Vierteldrehung nach oben drehen"],["R'","Apostroph = gleiche Seite, andere Richtung"],["R2","2 = halbe Drehung"],["U · D · L · F · B","Oben · unten · links · vorne · hinten"],["r · f","Kleinbuchstabe = die Seite UND die mittlere Scheibe zusammen"],["M","Mittlere Scheibe, gedreht wie L"],["x · y","Den ganzen Würfel drehen (x wie R, y wie U)"]],
+    alHold:"Halte den Würfel mit Gelb oben und Grün vorne, genau wie im Schema. Drehe bei Bedarf die obere Seite (U), um den Fall zu finden.",
+    alHoldF2l:"Gelb oben, Grün vorne: Das Paar gehört in den Platz vorne rechts. Graue Felder sind egal.",
+    alIntro_f2l:"F2L: Verbinde eine untere Ecke mit ihrer Kante, um die ersten zwei Ebenen fertigzustellen.",
+    alIntro_oll:"OLL: Richte die letzte Ebene aus, bis die ganze obere Seite gelb ist.",
+    alIntro_pll:"PLL: Vertausche die oberen Steine, um den Würfel fertigzustellen. Die Pfeile zeigen, wohin jeder Stein kommt.",
+    alF2lS1:"Direktes Einsetzen", alF2lS1n:"Das Paar ist schon gebildet: Eine Zugfolge setzt es ein.",
+    alF2lS2:"Paare bilden", alF2lS2n:"Die häufigsten Fälle: Bilde das Paar oben und setze es dann ein.",
+    alOllS1:"Schritt 1 · gelbes Kreuz", alOllS1n:"Schau nur auf die Kanten: Punkt, kleines L oder Linie. Graue Ecken sind egal.",
+    alOllS2:"Schritt 2 · gelbe Seite", alOllS2n:"Das Kreuz steht: Zähle die gelben Ecken und wähle einen dieser 7 Fälle.",
+    alPllS1:"Schritt 1 · Ecken", alPllS1n:"Suche „Scheinwerfer“ (2 gleiche Ecken auf einer Seite): Lege sie nach links und mache die T-Perm. Keine Scheinwerfer: Y-Perm.",
+    alPllS2:"Schritt 2 · Kanten", alPllS2n:"Die Ecken sitzen: Es bleiben nur 4 Kanten-Fälle.",
+    alE_point:"Punkt", alE_L:"Kleines L", alE_ligne:"Linie", alPhares:"Scheinwerfer", alNoeud:"Fliege", alPhares2:"Scheinwerfer links", alDiag:"Diagonale",
+    alGroups:{ basic:"Direktes Einsetzen", topTop:"Ecke und Kante oben", cornerDown:"Ecke unten", edgeDown:"Kante im Platz", inSlot:"Beide im Platz",
+      ocll:"Kreuz schon fertig", corners:"Ecken schon ausgerichtet", dot:"Punkt", line:"Linie", t:"T", p:"P", square:"Quadrat", lightning:"Blitz", fish:"Fisch",
+      knight:"Springer", awkward:"Knifflig", c:"C", w:"W", smallL:"Kleines L",
+      edges:"Nur Kanten", adj:"Benachbarte Ecken tauschen", diag:"Diagonal tauschen" },
+    classicSub:"Dein eigener 3×3-Würfel", monstroSub:"54 lustige Monster", sudoSub:"Ziffern 1 bis 9",
+    challenge:"HERAUSFORDERUNG", challengeSub:"Bilde die Seite gegen die Uhr nach",
+    faceTile:"SOLO", faceTileSub:"Bilde die Seite gegen die Uhr nach",
+    motifs:"MUSTER", motifsSub:"Buchstaben und Formen in zwei Farben",
+    ctxMotifs:"Bilde die gezeigte Form auf deinem Würfel nach",
+    reverseTile:"REVERSE", reverseTileSub:"Schlag den Countdown",
+    duel:"DUELL", duelSub:"1 gegen 1 · 5 Runden",
+    blind:"BLIND", blindSub:"Merk sie dir und bau sie blind nach",
+    chrono:"WÜRFEL-TIMER", chronoSub:"Komplettlösung",
+    splitRace:"60S SPLIT RACE", splitRaceSub:"Lösen in Etappen auf Zeit",
+    splitRaceTagline:"Löse den Würfel Etappe für Etappe. Du hast insgesamt 60 Sekunden Lösezeit.",
+    splitRaceScramble:"Verdrehen", splitRaceNewScramble:"🔀 Neu verdrehen",
+    stgCross:"Weißes Kreuz", stgFirstLayer:"Weiße Ecken", stgF2l:"Mittlere Ebene", stgOll:"Gelbes Kreuz", stgPll:"Abschluss",
+    srReadyOf:"Etappe {n} von 5", srReadyHint:"Mach dich bereit: Die Uhr startet, wenn du GO drückst.", srNextIs:"{s}", srBudgetLeft:"Restzeit",
+    srQuitTitle:"Rennen abbrechen?", srQuitYes:"Ja, abbrechen", srQuitNo:"Nein, weiter",
+    srSteps:"Die 5 Etappen des Rennens", srGoal:"Ziel", srRecord:"Rekord", srTip:"Dein Tipp", srTipTxt:"Deine langsamste Etappe: {s}.", srTipNone:"Mach ein Rennen: Ich sage dir, wo du am meisten Zeit verlierst.",
+    srTrain:"Diese Etappe trainieren", srShare:"So verteilt sich dein Rennen", srStats:"Meine Statistik",
+    drWeak:"Schwachstelle", drNew:"Neu", drMethod:"Methode ansehen", drDaily:"Ziel heute: {n} Versuche", drDailyDone:"🎉 Tagesziel erreicht!",
+    drSumBests:"Summe der Rekorde", drStagesDone:"Geübte Etappen", drLast:"Letzte 5 Versuche",
+    splitRaceTimeLeft:"Restzeit", splitRaceCurrentSplit:"Aktuelle Etappe",
+    splitRaceComplete:"FERTIG", splitRaceStageDone:"✓",
+    splitRacePB:"PB", splitRaceVsPB:"vs. PB", splitRaceTotalUsed:"Verbraucht",
+    splitRaceAnalyze:"🔍 ANALYSE", splitRaceNextStage:"NÄCHSTE ETAPPE →", splitRaceSeeResults:"ERGEBNIS 🏁",
+    splitRaceAnalysisTitle:"ANALYSE", splitRaceCurrent:"Aktuell", splitRaceAverage:"Durchschnitt",
+    splitRaceDiffPB:"Abstand zum PB", splitRaceShare:"Anteil an der Gesamtzeit", splitRaceNewPB:"🏆 NEUER PB!",
+    splitRaceRunComplete:"RENNEN FERTIG 🏁", splitRaceSplits:"Etappen", splitRaceTotal:"GESAMT",
+    splitRaceBestSplit:"Beste Etappe", splitRaceLongestPhase:"Längste Phase",
+    splitRaceShareOf:"der Gesamtzeit", splitRaceBestTotal:"Beste Gesamtzeit",
+    splitRaceRetry:"↻ Nochmal", splitRaceNewScrambleBtn:"🔀 Neu verdrehen", splitRaceExit:"← Verlassen",
+    splitRaceTimeOut:"⏰ ZEIT ABGELAUFEN", splitRaceLastCompleted:"Letzte geschaffte Etappe",
+    splitRaceNotCompleted:"Nicht geschafft", splitRaceExitConfirm:"Das laufende Rennen verlassen? Dein Fortschritt geht verloren.",
+    splitRaceCtxReady:"Verdrehe deinen Würfel und drücke GO", splitRaceCtxSolving:"Löse diese Etappe und tippe dann auf den Bildschirm",
+    splitRaceRuns:"Rennen", splitRaceCompletedRuns:"Geschafft",
+    drillTitle:"Etappen-Training", drillSub:"Eine Etappe herausgreifen und üben",
+    drillHint:"Verdrehe deinen Würfel und drücke GO. Löse ihn bis zum Ende dieser Etappe und tippe dann auf den Bildschirm.",
+    drillPB:"PB", drillReps:"Versuche", drillWarmup:"Aufwärmen", drillCtxWarmup:"Löse diese Etappe, um weiterzumachen",
+    drillSessionReps:"Diese Runde", drillAvg5:"Ø 5", drillNext:"↻ Neuer Versuch", drillRanking:"Rangliste",
+    drillProgress:"Fortschritt", drillProgressSub:"Alle Etappen, deine besten Zeiten",
+    drillSumBests:"Summe der Bestzeiten", drillWeakest:"Üben!", drillTotalReps:"Versuche gesamt",
+    hcDrill:"TRAINING", hcDrillSub:"Eine Etappe üben und besser werden",
+    solveurTitle:"Würfel-Löser",
+    daily:"TAGES-CHALLENGE", dailyDone:"Geschafft in", dailyTodo:"Gleiche Seite für alle · 1 Versuch auf Zeit",
+    dailyLocked:"🔒 Die Challenge von heute ist erledigt!", dailyOnce:"Ein Versuch pro Tag — komm morgen für eine neue Seite wieder 🌙",
+    dailyNext:"Nächste Challenge in", dailyDoneShort:"Erledigt ✓",
+    spaceStart:"⌨️ Leertaste = Start", spaceStop:"⌨️ oder Leertaste",
+    tapAnywhere:"👆 Tippe auf den Bildschirm zum Stoppen",
+    record:"Rekord", games:"Spiele", streak:"Serie",
+    face:"⏱️ Seite", reverse:"⏳ Reverse", blindMode:"🙈 Blind",
+    instTitle:"Installiere die App auf deinem Handy", instSub:"Deine Fortschritte und Rekorde bleiben gespeichert, und die App öffnet sich mit einem Tipp.",
+    instBtn:"📲 App installieren", instHow:"Wie installiere ich sie?",
+    instIos:["1. Tippe unten in Safari auf Teilen ⬆️ (oben auf dem iPad).","2. Scrolle und wähle „Zum Home-Bildschirm“.","3. Tippe auf „Hinzufügen“: Das RUR'U'-Symbol erscheint bei deinen anderen Apps."],
+    instAndroid:["1. Tippe oben rechts in Chrome auf das Menü ⋮.","2. Wähle „App installieren“ (oder „Zum Startbildschirm hinzufügen“).","3. Bestätige: Das RUR'U'-Symbol erscheint bei deinen anderen Apps."],
+    tapHalf:"Tippe auf deine Seite, wenn dein Würfel fertig ist",
+    dateLoc:"de-DE", tutoShort:"Tutorial", go:"🚀 GO!", replay:"↻ Nochmal", menu:"← Start", chronoPickCube:"WÄHLE DEINEN WÜRFEL",
+    tapGrid:"👆 Tippe auf den Bildschirm zum Stoppen",
+    tapCube:"👆 Tippe auf den Bildschirm, wenn er gelöst ist",
+    cubeReady:"Timer für die Komplettlösung", cubePlay:"Löse deinen ganzen Würfel!", cubeDone:"Bravo! 🎉",
+    timeUp:"⏰ Zeit abgelaufen!", success:"✓ Geschafft!", newRecord:"⭐ NEUER REKORD!",
+    objectives:"🎖️ Ziele", obj:["Unter 60 s","Unter 45 s","Unter 30 s","Unter 15 s"],
+    objHint:"Schlag deine Zeit und schalte die Stufen frei!",
+    shareBtn:"Mein Ergebnis teilen", shareCopy:"Bild kopieren", shareCopied:"Kopiert ✓", shareSaveImg:"Speichern",
+    shareImgCopied:"Bild und Text kopiert: Füge sie in deine Nachricht ein. Wenn nur das Bild erscheint, tippe auf „Text und Link kopieren“ und füge das auch ein.",
+    shareCopyTxt:"🔗 Text und App-Link kopieren", shareTxtCopied:"Text und Link kopiert: Füge sie in deine Nachricht ein.",
+    shareText:"Ich habe die RUR'U' Tages-Challenge in {t} geschafft! 🧩 Jetzt du:",
+    shareHint:"Dein Ergebnis wird als Bild geteilt. Der Text ist kopiert — einfach einfügen.",
+    shareSaved:"Bild gespeichert und Text kopiert. Poste es, wo du willst!",
+    yourTime:"Deine Zeit",
+    cardSolvedIn:"Ich habe die heutige Challenge geschafft in", cardBeatMe:"Jetzt du: Schlag meine Zeit!", cardScan:"Scannen und spielen", cardFree:"Kostenlos · ohne Download",
+    objShort:["< 60 s","< 45 s","< 30 s","< 15 s"],
+    seeMore:"Mehr anzeigen", seeLess:"Weniger", bestTime:"Bestzeit",
+    prepCube:"Mach deinen Würfel bereit",
+    timesEvol:"📈 Entwicklung der Zeiten", lastGames:"🕐 Letzte Spiele",
+    chartHint:"🎮 Spiele mindestens 2 Partien, um deine Kurve zu sehen!",
+    duelRules:["Jeder verdreht den Würfel des anderen","Bei GO zeigt die App eine Seite","Bildet sie so schnell wie möglich nach","Tippe auf FERTIG, wenn du so weit bist","Falsche Seite? Tippe auf die Zeit des Spielers → +30 s 😈","Der Schnellste nach 5 Runden gewinnt!"],
+    round:"Runde", iDone:"FERTIG", wins:"gewinnt!", tie:"🤝 Unentschieden!",
+    finalScore:"🏁 Endstand", nextRound:"Nächste Runde →",
+    wins:"GEWINNT!", whoDuels:"Wer spielt das Duell?", duelSub2:"Wähle die zwei Spieler für dieses Duell.",
+    playerOne:"Spieler 1", playerTwo:"Spieler 2", startDuel:"Duell starten",
+    p1Wins:"🏆 S1 GEWINNT!", p2Wins:"🏆 S2 GEWINNT!", revenge:"↻ Revanche!", total:"GES",
+    shopTitle:"UNSERE WÜRFEL", soloName:"Monstro Solo", soloDesc:"Robust · Kinder & Familien",
+    duoName:"Monstro Duo", duoDesc:"2 Würfel · Duell-Modus",
+    collectorName:"Magnet-Sammleredition", collectorDesc:"Premium · Metallbox · Cuber",
+    orderBtn:"🛒 Auf rurucube.com bestellen",
+    shopCardTitle:"Spiel mit unseren Würfeln!",
+    shopCardText:"Die App funktioniert mit jedem 3×3-Würfel — für noch mehr Spaß entdecke Monstrocube und Sudocube auf unserer Website.",
+    // Onboarding & help
+    obTitle:"Willkommen bei RUR'U'!", obSub:"Das Geschwindigkeitsspiel für deinen 3×3-Würfel",
+    obSteps:[
+      {icon:"🎲",title:"Wähle deinen Würfel",desc:"Dein klassischer 3×3-Würfel oder unsere Monstro- und Sudo-Würfel."},
+      {icon:"📱",title:"Die App zeigt eine Seite",desc:"Ein Raster aus 9 Feldern, zufällig erzeugt — immer auf einem echten Würfel machbar."},
+      {icon:"⚡",title:"Bilde sie schnell nach!",desc:"Drehe deinen Würfel, bis du die gleiche Seite hast, und tippe dann, um die Uhr zu stoppen."},
+      {icon:"🏆",title:"Schlag deine Rekorde",desc:"Allein, im Duell mit Freunden oder in der Tages-Challenge."},
+    ],
+    obStart:"LOS!", obSkip:"Überspringen",
+    howTo:"❓ So wird gespielt", howToTitle:"So wird gespielt",
+    whoPlays:"Wer spielt?", profilesSub:"Jeder behält seine eigenen Rekorde und seine Tages-Challenge.",
+    changePlayer:"wechseln", addProfile:"Spieler hinzufügen", createProfile:"Erstellen",
+    firstName:"Vorname", confirmDel:"Löschen", cancel:"Abbrechen",
+    profilesFoot:"Die Profile werden nur auf diesem Gerät gespeichert.",
+    tabMe:"Ich", tabFamily:"👨‍👩‍👧 Familie",
+    famNobody:"Niemand hat diesen Modus bisher gespielt.",
+    famFoot:"Die Bestzeit jedes Spielers, pro Welt. Die Krone geht an den Schnellsten.",
+    progressTitle:"Mein Fortschritt", progressSub:"alle Modi",
+    progGames:"Spiele", progModes:"gespielte Modi", progBest:"Bestzeit",
+    progPlay:"Spiel", progPlays:"Spiele", progNever:"Noch nie gespielt — probier es aus!",
+    progAvg:"Schnitt der letzten 5:", progWin:"Sieg", progWins:"Siege",
+    progFoot:"Tippe auf einen Modus, um ihn erneut zu spielen. Die Kurve zeigt deine letzten 10 Spiele: Je tiefer sie geht, desto besser wirst du.",
+    myProgress:"📊 Mein Fortschritt",
+    helpCardTitle:"So wird gespielt?", helpCardSub:"Entdecke die Spielregeln",
+    uBest:"Bestzeit", uGames:"Spiele", uStreak:"Challenge-Tage", uSeeProgress:"Meinen Fortschritt ansehen",
+    uGroupSolo:"Allein gegen die Uhr", uGroupDuo:"Zu zweit", uGroupDisc:"Entdecken", uNew:"Neu",
+    uNextDaily:"Neue Challenge in {h} Std. {m} Min.", uDailyTodo:"Heute zu tun",
+    hcResume:"WEITERSPIELEN", hcNames:{monstro:"Monstrocube",classic:"Klassik",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Wissenschaftler",civi:"Zivilisationen",tuto:"Tutorial",chrono:"Timer",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"WÄHLE DEINEN WÜRFEL", hcDiscover:"INTERAKTIVE INHALTE", hcPlay:"SPIELEN", hcConsult:"ENTDECKEN",
+    hcTraining:"TRAINING",
+    hcMonstroSub:"Spaß haben\nund besser werden", hcClassicSub:"Die Seite\ngegen die Uhr lösen", hcSudoSub:"Logik\nund Konzentration",
+    hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Schritt für Schritt spielen lernen",
+    hcChrono:"RUR'U' TIMER", hcChronoSub:"Schlag deine Rekorde",
+    hcSplitRace:"60S SPLIT RACE", hcSplitRaceSub:"Lösen in Etappen auf Zeit",
+    hcSavants:"RUR'U' WISSENSCHAFT", hcSavantsSub:"Wissenschaft\nneu entdecken",
+    hcCivi:"ALTE ZIVILISATIONEN", hcCiviSub:"Eine Reise\ndurch die Zeit",
+    hcShopText:"Entdecke den Monstrocube und den Sudocube auf unserer Website.",
+    hcShopBtn:"Auf rurucube.com bestellen",
+    hcTagline:"DENKEN · SPIELEN · BESSER WERDEN",
+    navHome:"Start", navTuto:"So wird gespielt", navProgress:"Fortschritt",
+    tutoIntro:"Nimm deinen Würfel und folge den Schritten der Reihe nach: Jeder Algorithmus ist in 3D animiert, Zug für Zug.",
+    tutoMeta:["8 Schritte","Anfänger-Methode","≈ 30 Min."], tutoProgress:"{n} / 8 Schritte angesehen", tutoStart:"Tutorial starten", tutoContinue:"Weiter: Schritt {n}",
+    tutoAllDone:"Das große Finale nochmal ansehen", tutoGroups:["Vor dem Start","Die weiße Ebene","Die mittlere Ebene","Die gelbe Ebene"],
+    tutoFormulas:"Alle Algorithmen", tutoFormulasSub:"Eine Seite zum Wiederholen, Würfel in der Hand",
+    tutoBadgeOn:"Ich habe meinen Würfel gelöst!", tutoBadgeOnSub:"Abzeichen freigeschaltet durch das große Finale.", tutoBadgeShare:"Mein Abzeichen teilen",
+    tutoBadgeOff:"Abzeichen freischalten", tutoBadgeOffSub:"Schließe das große Finale in Schritt 8 ab, um dein Abzeichen zu bekommen.",
+    tutoBadgeMsg:"🏆 Ich habe mit der RUR'U'-App gelernt, den Zauberwürfel zu lösen! Probier es auch:", tutoCopied:"Kopiert!",
+    tutoStuck:"Kommst du mit deinem Würfel nicht weiter?", tutoStuckSub:"Der Löser zeigt dir die Lösung, Zug für Zug.", tutoSeen:"angesehen", tutoDoneTag:"erledigt", tutoProgressDone:"{n} / 8 Schritte erledigt",
+    tutoStepOf:"Schritt {n} von {total}", tutoVideo:"Das Video", cdTitle:"Die 3D-Demo", tutoTapCube:"Tippe auf einen Würfel, um den Algorithmus in Aktion zu sehen, Zug für Zug.", tutoReplay:"Nochmal", finTitle:"Das 3D-Finale", finPlay:"Finale starten", finCorner:"Ecke {n}", finBravo:"Würfel gelöst!",
+    finStart:"Wir starten mit dem Würfel aus Schritt 7: Ecken am richtigen Platz, aber verdreht. Tippe auf Starten!",
+    finHold:"Die zu drehende Ecke ist vor dir, oben rechts.",
+    finTurn:"R' D' R D, immer wieder, bis das Gelb dieser Ecke oben ist…",
+    finEnd:"Gelb ist oben! Beende den Algorithmus mit dem letzten D…",
+    finU:"…dann U: Die nächste Ecke kommt nach oben rechts.",
+    finDone:"Alles fügt sich zusammen: Bravo, du hast den Würfel gelöst!", tutoPass:"Algorithmus {n} von {t}", tutoPre:{"5.cotes":"Drehe den ganzen Würfel langsam, bis die 2 richtigen Kanten hinten und links sind…", "5.opposees":"Drehe den ganzen Würfel, bis eine richtige Kante links ist (und die andere rechts)…", "6.amis":"Finde die Ecke, die schon richtig sitzt, und drehe den ganzen Würfel, bis sie vorne rechts ist…"}, tutoThen:{"2.haut":"dann D drehen und den Algorithmus wiederholen", "4.point":"dann U drehen, bis die Linie waagerecht ist, und den Linien-Algorithmus machen",
+      "7.c1":"Gelb ist oben: dann U, die nächste Ecke kommt", "7.c2":"Gelb ist oben: dann U, die nächste Ecke kommt",
+      "7.c3":"Gelb ist oben: dann U, die nächste Ecke kommt", "7.c4":"Gelb ist oben: dann U… und alles fügt sich zusammen!"}, cdEdge:"Kante Weiß-{c}", cdColors:{B:"Blau",O:"Orange",G:"Grün",R:"Rot"}, cdCaps:{scr:"Hier ist ein verdrehter Würfel: Weiß oben, Blau rechts. Tippe auf ▶, um zu sehen, wie das Kreuz entsteht.", rot:"Drehe den ganzen Würfel, bis der Mittelstein {c} rechts ist.", down:"Bringe die Kante auf die untere Seite (ohne Fertiges zu zerstören).", align:"Drehe die untere Seite, bis die Kante genau unter dem Mittelstein {c} ist.", bas:"Die Kante ist unter dem Mittelstein {c}: halbe Drehung der rechten Seite.", milieu:"Die Kante ist auf der rechten Seite: Drehe sie nach oben.", retournee:"Sie ist oben, aber verkehrt herum: Mach den Algorithmus.", ok:"Diese Kante sitzt schon richtig!", done:"Das weiße Kreuz ist fertig! 🎉"}, cdPlay:"Ansehen", cdPause:"Pause", cdStep:"Nächster Zug", cdNew:"Neu verdrehen", cdCube:"Würfel", tutoPrev:"Zurück", tutoNext:"Nächster Schritt",
+    tutoHold:"So hältst du den Würfel", tutoGoal:"Dein Ziel", tutoTurnMe:"↔ Dreh ihn mit dem Finger", tutoHow:"So geht's",
+    tutoDoneBtn:"Ich habe diesen Schritt geschafft!", tutoDoneOn:"Schritt geschafft", tutoDoneUndo:"(tippen zum Rückgängigmachen)", tutoNextIs:"Als Nächstes:",
+    tutoSlow:"Langsam", tutoFast:"Normal", tutoPauseBtn:"Pause", tutoGoBtn:"Weiter", tutoStepBtn:"Nächster Zug", tutoCases:"Mögliche Fälle", tutoPieces:"Die Steine", tutoMoves:"Jede Seite hat einen Buchstaben",
+    tutoNotation:"en", tutoTryMoves:"Tippe auf einen Buchstaben: Der Würfel macht den Zug", tutoReset:"Zurücksetzen",
+    tutoNotaFr:"Französische Version", tutoNotaEn:"Internationale Version", tutoPrimeTxt:"in die andere Richtung drehen", tutoHalfTxt:"halbe Drehung (180°)",
+    tutoFaceNames:{ R:"rechte Seite", L:"linke Seite", U:"obere Seite", D:"untere Seite", F:"vordere Seite", B:"hintere Seite" },
+    tutoSteps:[
+      { goal:"Die 3 Arten von Steinen und den Buchstaben jeder Seite kennen.",
+        cases:{ edges:{title:"Kanten", text:"Steine mit 2 Farben, in der Mitte der Würfelkanten. Es gibt 12 davon."},
+                corners:{title:"Ecken", text:"Steine mit 3 Farben, in den Ecken. Es gibt 8 davon."},
+                centers:{title:"Mittelsteine", text:"Steine mit 1 Farbe, in der Mitte jeder Seite. Es gibt 6 davon. Sie bewegen sich nie: Sie bestimmen die Farbe ihrer Seite. Weiß liegt Gelb gegenüber, Orange liegt Rot gegenüber, Grün liegt Blau gegenüber."} },
+        moves:[["R","Rechts"],["L","Links"],["U","Oben"],["D","Unten"],["F","Vorne (zu dir)"],["B","Hinten"]],
+        notes:["Ein Buchstabe allein = eine Vierteldrehung im Uhrzeigersinn, wenn du direkt auf diese Seite schaust. Halte den Würfel während eines Algorithmus immer zu dir gerichtet."] },
+      { hold:"Weißer Mittelstein auf der oberen Seite (U).",
+        goal:"Ein weißes Kreuz oben, jede Kreuzkante passt zur Farbe des seitlichen Mittelsteins.",
+        intro:["Mach die Kanten in dieser Reihenfolge: Blau, Orange, Grün, Rot.","Lass Weiß oben. Bringe die Kante Weiß-Blau auf die untere Seite (D) und drehe D, bis sie genau unter dem blauen Mittelstein ist. Halte den Würfel mit dem blauen Mittelstein rechts (R)."],
+        cases:{ bas:{title:"Die Kante ist unter dem blauen Mittelstein", text:"Drehe die rechte Seite (R), bis die Kante oben über dem blauen Mittelstein ankommt."},
+                milieu:{title:"Die Kante ist auf der rechten Seite", text:"Genauso: Drehe R, bis sie oben ankommt."},
+                retournee:{title:"Sie ist oben, aber verkehrt herum", text:"Das Weiß zeigt zur Seite: Mach diesen Algorithmus, blauer Mittelstein weiter rechts."} },
+        tips:["Wenn die Kante richtig ist, drehe den Würfel, bis der orange Mittelstein rechts ist, und wiederhole. Wenn dein Kreuz wie das Ziel aussieht, geht es zu Schritt 3!"] },
+      { hold:"Das weiße Kreuz auf der oberen Seite (U).",
+        goal:"Die ganze weiße Seite, und die obere Reihe jeder Seite in der richtigen Farbe.",
+        intro:["Ecken haben eine weiße Seite und 2 andere Farben. Wenn die Ecke auf der unteren Seite (D) ist, drehe D, bis sie genau unter ihrem Platz ist (vorne rechts). Dann sieht sie aus wie einer der ersten 3 Fälle."],
+        cases:{ droite:{title:"Weiß zeigt nach rechts", text:"Mach den Algorithmus einmal."},
+                dessous:{title:"Weiß zeigt nach unten", text:"Mach den Algorithmus 3-mal."},
+                devant:{title:"Weiß zeigt zu dir", text:"Mach den Algorithmus 5-mal."},
+                haut:{title:"Die Ecke ist oben, aber falsch", text:"Bringe sie mit diesem Algorithmus auf die untere Seite und drehe D, bis sie unter ihrem Platz ist."} },
+        tips:["Kurz gesagt: Wiederhole den Algorithmus, bis die Ecke richtig ist. Mach das für alle 4 weißen Ecken, und ein Drittel des Würfels ist fertig!"] },
+      { hold:"Dreh den Würfel um: Die fertige weiße Seite ist jetzt unten (D).",
+        goal:"Die ersten zwei Ebenen: das Weiß und die mittlere Reihe.",
+        intro:["Drehe die obere Seite (U), bis die vordere Farbe einer oberen Kante (ohne Gelb) zum Mittelstein darunter passt: Das ergibt eine senkrechte Linie.","Die Farbe oben auf dieser Kante sagt dir, in welche Richtung sie muss."],
+        cases:{ droite:{title:"Die Kante muss nach rechts", text:"Hier ist oben Rot, und der rote Mittelstein ist rechts."},
+                gauche:{title:"Die Kante muss nach links", text:"Hier ist oben Orange, und der orange Mittelstein ist links."},
+                coincee:{title:"Eine Kante ist in der Mitte, aber falsch", text:"Mach einen der beiden Algorithmen: Sie kommt wieder hoch, dann setzt du sie wie gewohnt ein."} },
+        tips:["Mach weiter, bis die 4 mittleren Kanten sitzen: Zwei Drittel geschafft!"] },
+      { hold:"Gelb auf der oberen Seite (U).",
+        goal:"Ein gelbes Kreuz oben. Die Seiten der Kanten müssen noch nicht passen.",
+        intro:["Schau auf die obere Seite und finde das Bild, das wie dein Würfel aussieht. Wenn du das Kreuz schon hast, geh zum nächsten Schritt."],
+        cases:{ point:{title:"Nur der gelbe Mittelstein", text:"Mach diesen Algorithmus und vergleiche dann wieder mit den nächsten zwei Fällen."},
+                L:{title:"Ein L", text:"Halte das L oben links wie hier und mach dann den Algorithmus."},
+                ligne:{title:"Eine Linie", text:"Halte die Linie waagerecht wie hier und mach dann den Algorithmus."} },
+        tips:["Tipp: Du kannst nur einen Algorithmus lernen, den der Linie (F R U R' U' F'), und ihn in allen 3 Fällen benutzen. Halte vor jedem Versuch das L oben links oder die Linie waagerecht und mach den Algorithmus erneut. Es braucht 1 Versuch für die Linie, 2 für das L und 3 für den Punkt."] },
+      { hold:"Das gelbe Kreuz auf der oberen Seite (U). Achte gut auf die Ausrichtung des Würfels, um keine Zeit zu verlieren!",
+        goal:"Das gelbe Kreuz, jede Kante passt zur Farbe des seitlichen Mittelsteins.",
+        intro:["Drehe U, bis 2 Kanten zu ihrem Mittelstein passen. Zwei Fälle sind möglich."],
+        cases:{ cotes:{title:"2 benachbarte Kanten stimmen", text:"Lege sie nach hinten und links (Würfel hier von hinten gesehen) und mach dann den Stuhl: Er steht auf (R), geht weit weg (U U), sein Stuhl fällt um (R'), er kommt zurück (U'), hebt ihn auf (R), steigt darauf (U'), setzt sich (R'). Dann nur noch U'."},
+                opposees:{title:"2 gegenüberliegende Kanten stimmen", text:"Mach den Stuhl einmal: Du landest im Fall darüber."} } },
+      { hold:"Das ausgerichtete gelbe Kreuz oben (U).",
+        goal:"Jede Ecke an ihrem Platz: Ihre 3 Farben passen zu den Mittelsteinen drumherum, auch wenn sie verdreht ist.",
+        intro:["Lege eine Ecke, die schon an ihrem Platz ist, nach vorne rechts, wie hier."],
+        cases:{ amis:{title:"Die Freunde-Technik", text:"Seine Freunde links gehen hoch (L'), er besucht sie (U), seine Freunde rechts gehen hoch (R), er besucht sie (U'), die linken kommen runter (L), er sagt tschüss (U), die rechten kommen runter (R'), und er geht nach Hause (U'). Wiederhole, bis alle 4 Ecken an ihrem Platz sind."} },
+        tips:["Wenn am Anfang keine Ecke an ihrem Platz ist, mach die Freunde einmal von irgendwo: Dann stimmt eine."] },
+      { hold:"Gelb oben (U). Die zu drehende Ecke ist immer vor dir, oben rechts.",
+        goal:"Der gelöste Würfel! Es ist derselbe Algorithmus wie zum Hochholen der weißen Ecken (Schritt 3): R' D' R D.",
+        intro:["1. Halte den Würfel zu dir, mit der zu drehenden Ecke oben rechts.",
+               "2. Mach R' D' R D, immer wieder, bis das Gelb dieser Ecke oben ist (2- oder 4-mal).",
+               "3. Sobald das Gelb oben erscheint, beende den Algorithmus bis zum letzten D und mach dann U: Die nächste Ecke kommt nach oben rechts.",
+               "4. Wiederhole R' D' R D für jede Ecke, ohne den ganzen Würfel jemals zu drehen.",
+               "Hier ein ganzes Beispiel, Ecke für Ecke:"],
+        cases:{ c1:{title:"1. Ecke: 4-mal, dann U", text:"Gelb zeigt zu dir: Algorithmus × 4, dann U."},
+                c2:{title:"2. Ecke: 4-mal, dann U", text:"U hat die obere Ebene um einen Schritt verschoben: Die rote Reihe ist nach vorne gewandert, und die gerade fertige Ecke ist oben links (Gelb oben). Das ist normal, am Ende passt alles zu den Mittelsteinen! Die zu drehende Ecke ist oben rechts, Gelb zeigt zu dir: Algorithmus × 4."},
+                c3:{title:"3. Ecke: 2-mal, dann U", text:"Gelb zeigt nach rechts: Algorithmus × 2, dann U."},
+                c4:{title:"4. Ecke: 2-mal, dann U", text:"Nach dieser letzten Ecke kommt alles zurück: Der Würfel ist gelöst!"} },
+        tips:["Nach der ersten Ecke sieht der Würfel sehr durcheinander aus. Keine Sorge, mach weiter: Alles kommt zurück, sobald die 4 Ecken fertig sind. Drehe zwischen den Algorithmen nie den ganzen Würfel!",
+              "Profi-Tipp: Statt den Algorithmus 4-mal zu machen, mach zweimal seine Umkehrung: D' R' D R.",
+              "Bravo, du hast deinen Würfel gelöst! Jetzt übe, um schneller zu werden."] },
+    ],
+    tutoSoon:"Bald verfügbar", tutoSoonLong:"Dieses Video kommt sehr bald. Schau bei einem nächsten Update wieder vorbei!",
+    tutoChapters:[
+      { t:"Lerne deinen Würfel kennen", s:"Die Steine und die Zug-Buchstaben" },
+      { t:"Das weiße Kreuz", s:"Weiß oben, Kanten ausgerichtet" },
+      { t:"Die weißen Ecken", s:"Die weiße Ebene fertigstellen" },
+      { t:"Die mittlere Ebene", s:"Weiß kommt nach unten" },
+      { t:"Das gelbe Kreuz", s:"Obere Ebene, Schritt 1" },
+      { t:"Das ausgerichtete gelbe Kreuz", s:"Die Stuhl-Technik" },
+      { t:"Ecken an ihren Platz", s:"Die Freunde-Technik" },
+      { t:"Die gelben Ecken drehen", s:"Eine Ecke nach der anderen · der letzte Schritt" },
+    ],
+    themeLight:"Helles Design", themeDark:"Dunkles Design",
+    civiComingTitle:"Bald verfügbar!", civiComingSub:"Wir bauen diese neue Welt mit viel Sorgfalt. Schau bald wieder vorbei, um die Alten Zivilisationen zu entdecken.",
+    htGeneral:"Die Idee", htGeneralTxt:"Die App zeigt dir eine Würfelseite. Bilde sie so schnell wie möglich auf deinem echten Würfel nach. Die Uhr stoppt, wenn du auf den Bildschirm tippst.",
+    htFace:"🎯 Solo", htFaceTxt:"Bilde die gezeigte Seite so schnell wie möglich nach. Die Uhr stoppt, sobald du tippst. Einfach, schnell, perfekt, um deinen Rekord zu schlagen.",
+    htReverse:"⏳ Reverse", htReverseTxt:"Die gleiche Idee, umgekehrt: Wähle ein Zeitlimit (60/45/30/15/5 s) und bilde die Seite nach, bevor es abläuft.",
+    htDuel:"⚔️ Duell", htDuelTxt:"2 Spieler, 5 Runden. Legt das Handy zwischen euch. Jeder verdreht den Würfel des anderen. Bei GO bildet ihr die Seite nach. Wer zuerst fertig ist, tippt auf FERTIG. Falsche Seite? Tippe auf die Zeit des Spielers → +30 s Strafe 😈. Die kleinste Gesamtzeit gewinnt.",
+    htBlind:"🙈 Blind", htBlindTxt:"Merk dir die Seite, bevor sie hinter einem Schleier verschwindet, und bau sie dann aus dem Gedächtnis nach. Wähle deine Merkzeit, von 2 bis 8 Sekunden.",
+    htChrono:"🧩 Würfel-Timer", htChronoTxt:"Miss die Zeit für das komplette Lösen deines Würfels, vom Verdrehen bis zum letzten Stein. 3 Sekunden Countdown vor dem Start.",
+    htDaily:"🗓️ Tages-Challenge", htDailyTxt:"Heute die gleiche Seite für alle Spieler der Welt. Ein Versuch auf Zeit pro Tag — vergleiche dich mit deinen Freunden!",
+    htTip:"💡 Tipp", htTipTxt:"Du musst den Würfel nicht lösen können! Bilde einfach die gezeigte Seite nach. Perfekt für Anfänger.",
+    gotIt:"Verstanden",
+    // Contextual hints
+    ctxReady:"Mach deinen Würfel bereit und drücke GO",
+    ctxPlaying:"Bilde diese Seite auf deinem Würfel nach",
+    ctxReverse:"Bilde sie nach, bevor die Zeit abläuft!",
+    ctxBlindReady:"Merk sie dir schnell, die Seite verschwindet gleich!",
+    ctxBlindMemo:"Merk dir die Seite, bevor sie verschwindet…",
+    ctxBlindHidden:"Bau sie aus dem Gedächtnis nach und tippe, wenn du fertig bist!",
+    ctxDuelReady:"Verdreht eure Würfel und drückt GO",
+    ctxDuelPlaying:"Bildet die Seite nach — wer zuerst fertig ist, tippt auf seinen Knopf",
+    ctxDuelDone:"Prüft die Seiten. Falsche Seite? Tippe auf die Zeit → +30 s",
+    ctxChronoReady:"Verdrehter Würfel in der Hand? Drücke GO für den Countdown",
+    ctxDailyReady:"Ein Versuch heute. Bereit?",
+    step:"Schritt", nextStep:"Weiter →",
+    savants:"DIE WISSENSCHAFTLER-BOX", savantsSub:"6 Genies · 48 Symbole",
+    savantsIntro:"Jede Seite des Würfels gehört einem Genie, umgeben von 8 Symbolen. Tippe auf eine Karte, um sie zu öffnen, dann auf ein Symbol, um seine Bedeutung zu entdecken — und auf das Porträt in der Mitte, um mehr über das Genie zu erfahren.",
+    symbols:"Symbole", seeOnSite:"🌐 Auf rurucube.com ansehen",
+    discTotal:"{n} / {t} Symbole entdeckt", discQuizDone:"{n} / {t} Quiz bestanden", discSeen:"{n} / {t} entdeckt",
+    discQuizBtn:"Quiz", discQuizSub:"4 Fragen, um dich zu testen", disc3d:"3D-Würfel", discBioMore:"Ganzes Profil lesen",
+    discQImg:"Welches Symbol steht für „{x}“?", discQName:"Wie heißt dieses Symbol?",
+    discGood:"Bravo, richtig!", discBad:"Falsch! Richtig war:", discNext:"Nächste Frage", discSeeScore:"Mein Ergebnis",
+    discResult:"Dein Ergebnis: {n} / 4", discStar:"⭐ Quiz bestanden! Du hast den Stern gewonnen.", discAlmost:"Für den Stern brauchst du 3 richtige Antworten. Versuch es nochmal!",
+    discRetry:"Nochmal spielen", discBack:"Zurück", discPrev:"Vorheriges", discNextSym:"Nächstes",
+    discShopTitle:"Der echte Würfel", discShopSub:"Zum Spielen mit der Familie, ganz in echt", discShopBtn:"rurucube.com",
+    savantsTile:"WISSEN", savantsTileSub:"Entschlüssle die 6 Seiten der Genies",
+    civi:"Alte Zivilisationen", tuto:"Tutorial", civiSub:"6 Zivilisationen, je 8 Symbole", civiIntro:"🌍 Jede Zivilisation verbirgt 8 in Stein gemeißelte Symbole. Tippe auf eine Karte, um sie zu öffnen, dann auf ein Symbol, um seine Bedeutung zu entdecken — und auf das Emblem in der Mitte, um mehr über die Zivilisation zu erfahren.", kidsLabel:"🧒 Kind", teenLabel:"🎓 Jugendliche & Erwachsene", ageToggleHint:"Wähle deine Lesestufe: kurze, einfache Erklärungen für Kinder, ausführliche für Jugendliche und Erwachsene.",
+    savantsTapHint:"Tippe auf ein Symbol, um seine Erklärung zu sehen",
+    bioBirth:"Geboren", bioDeath:"Gestorben", bioPath:"Werdegang", bioVision:"Vision",
+    chooseGame:"Wähle deine Welt", switchCube:"Würfel wechseln",
+    uni1:"Konzentration & Tempo", uni1Sub:"Drei Würfel, eine Uhr",
+    uni2:"Konzentration & Lernen", uni2Sub:"Lernen beim Spielen",
+    uni3:"Lernen & Besser werden", uni3Sub:"Lerne deinen Würfel kennen und verfolge deinen Fortschritt",
+    speedFace:"SPEED FACE", speedFaceSub:"Spiel mit deinem eigenen 3×3-Würfel",
+    scienceCube:"DER WISSENSCHAFTSWÜRFEL", scienceCubeSub:"6 Genies · 48 Symbole zum Entdecken",
+    nudge:"Gefällt es dir? Mit dem Monstrocube macht es noch mehr Spaß 🟢",
+    nudgeBtn:"Entdecken →",
+  },
 };
 
 /* ─── Stockage (localStorage si dispo, sinon mémoire) ─────────── */
@@ -1216,7 +1711,7 @@ function ProfileModal({ t, onClose, onChange }){
                   <span style={{fontSize:26,flexShrink:0}}>{p.emoji}</span>
                   <span style={{flex:1,minWidth:0}}>
                     <span style={{display:"block",fontWeight:800,fontSize:15,color:PAL.text}}>{p.name}</span>
-                    <span style={{display:"block",fontSize:11,color:PAL.textDim,fontWeight:600,marginTop:2}}>
+                    <span style={{display:"block",fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:2}}>
                       {parties} {parties>1?t.progPlays:t.progPlay}
                     </span>
                   </span>
@@ -1226,9 +1721,9 @@ function ProfileModal({ t, onClose, onChange }){
                   aSupprimer===p.id
                     ? <span style={{display:"flex",gap:6,flexShrink:0}}>
                         <button onClick={()=>supprimer(p.id)} style={{background:PAL.red,border:"none",borderRadius:10,
-                          padding:"7px 10px",color:"#fff",fontWeight:700,fontSize:11.5,cursor:"pointer"}}>{t.confirmDel}</button>
+                          padding:"7px 10px",color:"#fff",fontWeight:700,fontSize:12.5,cursor:"pointer"}}>{t.confirmDel}</button>
                         <button onClick={()=>setASupprimer(null)} style={{background:"transparent",border:"none",
-                          color:PAL.textDim,fontSize:11.5,fontWeight:700,cursor:"pointer"}}>{t.cancel}</button>
+                          color:PAL.textDim,fontSize:12.5,fontWeight:700,cursor:"pointer"}}>{t.cancel}</button>
                       </span>
                     : <button onClick={()=>setASupprimer(p.id)} style={{background:"transparent",border:"none",
                         cursor:"pointer",color:PAL.textFaint,fontSize:16,padding:4,flexShrink:0}}>🗑️</button>
@@ -1267,7 +1762,7 @@ function ProfileModal({ t, onClose, onChange }){
             boxShadow:`0 0 0 2px ${PAL.cardHi}`}}>＋ {t.addProfile}</button>
         )}
 
-        <div style={{fontSize:11,color:PAL.textFaint,fontWeight:600,marginTop:14,lineHeight:1.5,textAlign:"center"}}>
+        <div style={{fontSize:12.5,color:PAL.textFaint,fontWeight:600,marginTop:14,lineHeight:1.5,textAlign:"center"}}>
           {t.profilesFoot}
         </div>
       </div>
@@ -1502,6 +1997,9 @@ function GlobalStyles(){
   return <style>{`
     @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
     @keyframes pop{0%{transform:scale(0.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+    @keyframes scrIn{0%{transform:translateX(26px);opacity:0}100%{transform:none;opacity:1}}
+    @keyframes scrBack{0%{transform:translateX(-26px);opacity:0}100%{transform:none;opacity:1}}
+    @media (prefers-reduced-motion: reduce){ .scr{animation:none!important} }
     @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
     @keyframes slideUp{0%{transform:translateY(16px);opacity:0}100%{transform:translateY(0);opacity:1}}
     @keyframes bgshift{0%,100%{transform:translate(0,0)}50%{transform:translate(-2%,2%)}}
@@ -2202,7 +2700,7 @@ function TutoFinale({ t, fr, col }){
       {/* les 4 coins */}
       <div style={{display:"flex",alignItems:"center",gap:8,marginTop:10}}>
         {[0,1,2,3].map(c=>{ const fin = done || (m&&(c<m.c||(c===m.c&&m.ph==="u"))); const now = m&&c===m.c&&!fin; return (
-          <div key={c} style={{flex:1,borderRadius:10,padding:"6px 4px",textAlign:"center",fontSize:11.5,fontWeight:800,
+          <div key={c} style={{flex:1,borderRadius:10,padding:"6px 4px",textAlign:"center",fontSize:12.5,fontWeight:800,
             background:fin?PAL.green:(now?col:PAL.bg2),color:fin||now?"#1a1228":PAL.textDim}}>
             {fin?"✓ ":""}{t.finCorner.replace("{n}",c+1)}{now&&m.r?` · ${m.r}/${plan.reps[c]}`:""}</div>); })}
       </div>
@@ -2267,10 +2765,7 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
   const card = {background:PAL.card,borderRadius:16,padding:"13px 14px",boxShadow:`0 0 0 2px ${PAL.cardHi}`};
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 14px 120px",minHeight:"100vh",position:"relative",zIndex:1}}>
-      <div style={{width:"100%",maxWidth:460,display:"flex",alignItems:"center",gap:10,marginBottom:14}}>
-        <GhostBtn onClick={onBack} color={PAL.gold}>←</GhostBtn>
-        <div style={{flex:1,fontWeight:700,fontSize:13,color:PAL.textDim,textAlign:"right"}}>{t.tutoStepOf.replace("{n}",TUTO_NUM[idx]).replace("{total}","8")}</div>
-      </div>
+      <Header onBack={onBack} t={t} color={PAL.gold} maxWidth={460} backLabel={"← "+t.tutoShort} title={t.tutoStepOf.replace("{n}",TUTO_NUM[idx]).replace("{total}","8")}/>
       {party>0&&<Confetti key={party}/>}
       <div style={{width:"100%",maxWidth:460}}>
         {/* où on en est dans le parcours */}
@@ -2294,17 +2789,17 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
         {/* comment tenir le cube */}
         {info.hold&&<div style={{...card,marginBottom:12,display:"flex",gap:10,alignItems:"flex-start"}}>
           <span style={{fontSize:20,lineHeight:1}}>✋</span>
-          <div><div style={{fontSize:11,fontWeight:800,letterSpacing:1,color:PAL.green,textTransform:"uppercase",marginBottom:3}}>{t.tutoHold}</div>
+          <div><div style={{fontSize:12.5,fontWeight:800,letterSpacing:1,color:PAL.green,textTransform:"uppercase",marginBottom:3}}>{t.tutoHold}</div>
             <div style={{fontSize:14,color:PAL.text,fontWeight:600,lineHeight:1.45}}>{info.hold}</div></div>
         </div>}
 
         {/* l'objectif */}
         {st.goal&&<div style={{...card,marginBottom:12,padding:"12px 12px 14px",boxShadow:`0 0 0 2px ${col}88`}}>
-          <div style={{fontSize:11,fontWeight:800,letterSpacing:1,color:col,textTransform:"uppercase",marginBottom:4}}>🎯 {t.tutoGoal}</div>
+          <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1,color:col,textTransform:"uppercase",marginBottom:4}}>🎯 {t.tutoGoal}</div>
           <div style={{fontSize:14,color:PAL.text,fontWeight:600,lineHeight:1.45,marginBottom:6}}>{tutoHL(info.goal,col)}</div>
           <div style={{position:"relative",borderRadius:14,overflow:"hidden",background:"radial-gradient(circle at 50% 45%, #2a2350, #120f26 75%)"}}>
             <TutoAnimCube key={"goal"+idx} state={st.goal} moves={[]} size={110} box={{w:"100%",h:wide?230:200}} orbit/>
-            <div style={{position:"absolute",bottom:7,left:0,right:0,textAlign:"center",fontSize:11.5,fontWeight:700,color:PAL.textFaint,pointerEvents:"none"}}>{t.tutoTurnMe}</div>
+            <div style={{position:"absolute",bottom:7,left:0,right:0,textAlign:"center",fontSize:12.5,fontWeight:700,color:PAL.textFaint,pointerEvents:"none"}}>{t.tutoTurnMe}</div>
           </div>
         </div>}
 
@@ -2339,7 +2834,7 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
                     ? <TutoAnimCube state={plan.start} moves={plan.moves} size={wide?150:132} view={TUTO_ANIM_VIEW[idx+"."+k]||TUTO_VIEW[idx+"."+k]} onTok={setTokCur} loopKey={loopKey} topMark={tutoNote("U",fr)}
                         paused={paused} stepTick={stepTick} slow={slow}/>
                     : <TutoCube state={st[k]} size={caseSize} left={TUTO_VIEW[idx+"."+k]==="left"} back={TUTO_VIEW[idx+"."+k]==="back"}/>}
-                  {alg&&<span style={{position:"absolute",bottom:2,right:2,fontSize:11,fontWeight:800,borderRadius:999,padding:"3px 8px",
+                  {alg&&<span style={{position:"absolute",bottom:2,right:2,fontSize:12.5,fontWeight:800,borderRadius:999,padding:"3px 8px",
                     color:"#1a1228",background:col,boxShadow:"0 2px 6px rgba(0,0,0,.4)"}}>{animCase===k?"↺ "+t.tutoReplay:"▶"}</span>}
                 </div>
                 <div style={{minWidth:0,flex:1,display:"flex",flexDirection:"column",gap:7}}>
@@ -2362,7 +2857,7 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
 
         {/* étape 1 : choix de la notation, cube vu de face en haut, lettres à toucher en bas */}
         {idx===0&&<div style={{...card,marginTop:12}}>
-          <div style={{fontSize:11,fontWeight:800,letterSpacing:1,color:PAL.textDim,textTransform:"uppercase",marginBottom:9}}>{t.tutoMoves}</div>
+          <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1,color:PAL.textDim,textTransform:"uppercase",marginBottom:9}}>{t.tutoMoves}</div>
           <TutoMovesCube t={t} fr={fr} labels={t.tutoFaceNames}/>
           <div style={{marginTop:12}}>{notaToggle}</div>
           {(info.notes||[]).map((p,i)=><p key={i} style={{margin:"10px 0 0",fontSize:13,lineHeight:1.5,color:PAL.textDim,fontWeight:600}}>{p}</p>)}
@@ -2375,7 +2870,7 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
 
         <button onClick={toggleDone} style={{width:"100%",marginTop:20,border:"none",cursor:"pointer",borderRadius:16,padding:"14px 10px",fontFamily:"inherit",
           fontWeight:800,fontSize:16,color:isDone?"#06210f":"#1a1228",background:isDone?PAL.green:col,boxShadow:`0 4px 0 ${shade(isDone?PAL.green:col,-55)}`}}>
-          {isDone?<>✓ {t.tutoDoneOn} <span style={{fontSize:11.5,fontWeight:700,opacity:.7}}>{t.tutoDoneUndo}</span></>:<>✓ {t.tutoDoneBtn}</>}
+          {isDone?<>✓ {t.tutoDoneOn} <span style={{fontSize:12.5,fontWeight:700,opacity:.7}}>{t.tutoDoneUndo}</span></>:<>✓ {t.tutoDoneBtn}</>}
         </button>
         {idx<n-1&&<div style={{marginTop:14,fontSize:12,color:PAL.textDim,fontWeight:700,textAlign:"right"}}>{t.tutoNextIs} <span style={{color:TUTO_COLOR[idx+1]}}>{T(((t.tutoChapters||[])[idx+1]||{}).t||"")}</span></div>}
         <div style={{display:"flex",gap:10,marginTop:8}}>
@@ -2411,6 +2906,8 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
   const [done,setDone] = useState(tutoLoadDone);
   const [badge,setBadge] = useState(()=>{ try{ return localStorage.getItem("rurucube_tuto_badge")==="1"; }catch(e){ return false; } });
   const [showAlgs,setShowAlgs] = useState(false);
+  useBackLayer(ouvert!==null && ouvert!==startStep, ()=>setOuvert(null));
+  useBackLayer(showAlgs, ()=>setShowAlgs(false));
   const [copied,setCopied] = useState(false);
   const [nota,setNota] = useState(()=>{ try{ return localStorage.getItem("rurucube_tuto_nota") || (t.tutoNotation==="fr"?"fr":"ruru"); }catch(e){ return t.tutoNotation==="fr"?"fr":"ruru"; } });
   const pickNota = v=>{ setNota(v); try{ localStorage.setItem("rurucube_tuto_nota",v); }catch(e){} };
@@ -2437,17 +2934,14 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
   const box = {width:"100%",maxWidth:W,boxSizing:"border-box"};
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 14px 120px",minHeight:"100vh",position:"relative",zIndex:1}}>
-      <div style={{...box,display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-        <GhostBtn onClick={onBack} color={PAL.gold}>{t.menu}</GhostBtn>
-        <PlayerBadge t={t}/>
-      </div>
+      <Header onBack={onBack} t={t} color={PAL.gold} maxWidth={W} mb={12}/>
 
       <img src={TUTO_BTN} alt={t.tuto} draggable={false}
         style={{width:"100%",maxWidth:330,marginBottom:10,filter:"drop-shadow(0 8px 22px rgba(0,0,0,.45))"}}/>
 
       <div style={{display:"flex",gap:6,flexWrap:"wrap",justifyContent:"center",marginBottom:10}}>
         {(t.tutoMeta||[]).map((x,i)=>(
-          <span key={i} style={{fontSize:11.5,fontWeight:800,color:PAL.text,background:PAL.card,borderRadius:999,padding:"5px 11px",boxShadow:`0 0 0 1.5px ${PAL.cardHi}`}}>{x}</span>))}
+          <span key={i} style={{fontSize:12.5,fontWeight:800,color:PAL.text,background:PAL.card,borderRadius:999,padding:"5px 11px",boxShadow:`0 0 0 1.5px ${PAL.cardHi}`}}>{x}</span>))}
       </div>
       <div style={{fontSize:13,color:PAL.textDim,fontWeight:600,textAlign:"center",maxWidth:340,lineHeight:1.5,marginBottom:14}}>{t.tutoIntro}</div>
 
@@ -2463,7 +2957,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
           <div key={k} style={{display:"flex",alignItems:"center",gap:7,background:PAL.card,borderRadius:11,padding:"6px 8px",boxShadow:`0 0 0 1.5px ${PAL.cardHi}`}}>
             <span style={{minWidth:26,height:26,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:14,
               background:PAL.gold,color:"#1a1228",transition:"transform .2s"}} key={nota+k}>{tutoNote(k,fr)}</span>
-            <span style={{fontSize:11,fontWeight:700,color:PAL.textDim,lineHeight:1.15}}>{((t.tutoFaceNames||{})[k]||"").replace(/^face /,"").replace(/ face$/,"")}</span>
+            <span style={{fontSize:12.5,fontWeight:700,color:PAL.textDim,lineHeight:1.15}}>{((t.tutoFaceNames||{})[k]||"").replace(/^face /,"").replace(/ face$/,"")}</span>
           </div>))}
       </div>
 
@@ -2490,7 +2984,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
           <div key={gi} style={{marginBottom:6}}>
             <div style={{display:"flex",alignItems:"center",gap:8,margin:"4px 0 10px"}}>
               <span style={{width:10,height:10,borderRadius:3,background:TUTO_GROUP_COL[gi],boxShadow:"0 0 0 2px rgba(0,0,0,.35)"}}/>
-              <span style={{fontSize:11.5,fontWeight:800,letterSpacing:1.6,color:PAL.textDim,textTransform:"uppercase"}}>{(t.tutoGroups||[])[gi]}</span>
+              <span style={{fontSize:12.5,fontWeight:800,letterSpacing:1.6,color:PAL.textDim,textTransform:"uppercase"}}>{(t.tutoGroups||[])[gi]}</span>
               <span style={{flex:1,height:1,background:`linear-gradient(90deg,${PAL.cardHi},transparent)`}}/>
             </div>
             {grp.map((i,k)=>{
@@ -2514,10 +3008,10 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
                       {(TUTO_STATES[i]||{}).goal&&<TutoCube state={TUTO_STATES[i].goal} size={36}/>}
                     </div>
                     <span style={{flex:1,minWidth:0}}>
-                      <span style={{display:"block",fontSize:10.5,fontWeight:800,letterSpacing:1,color:col,marginBottom:2}}>
+                      <span style={{display:"block",fontSize:12,fontWeight:800,letterSpacing:1,color:col,marginBottom:2}}>
                         {t.tutoStepOf.replace("{n}",TUTO_NUM[i]).replace("{total}","8").toUpperCase()}{vu?` · ✓ ${t.tutoDoneTag}`:(ouv?` · ${t.tutoSeen}`:"")}</span>
                       <span style={{display:"block",fontWeight:800,fontSize:14.5,color:PAL.text,lineHeight:1.2}}>{T(ch.t)}</span>
-                      <span style={{display:"block",fontSize:11.5,color:PAL.textDim,fontWeight:600,marginTop:3}}>{T(ch.s)}</span>
+                      <span style={{display:"block",fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:3}}>{T(ch.s)}</span>
                     </span>
                     <span style={{fontSize:20,fontWeight:800,color:col,flexShrink:0}}>›</span>
                   </button>
@@ -2534,7 +3028,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
           <span style={{fontSize:24}}>📋</span>
           <span style={{flex:1}}>
             <span style={{display:"block",fontWeight:800,fontSize:14.5,color:PAL.text}}>{t.tutoFormulas}</span>
-            <span style={{display:"block",fontSize:11.5,color:PAL.textDim,fontWeight:600,marginTop:2}}>{t.tutoFormulasSub}</span>
+            <span style={{display:"block",fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:2}}>{t.tutoFormulasSub}</span>
           </span>
           <span style={{fontSize:18,fontWeight:800,color:PAL.gold,transform:showAlgs?"rotate(90deg)":"none",transition:"transform .2s"}}>›</span>
         </button>
@@ -2545,7 +3039,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
               if(!rows.length) return null;
               return (
                 <div key={i} style={{paddingTop:10}}>
-                  <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,color:TUTO_COLOR[i],marginBottom:6}}>
+                  <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1.2,color:TUTO_COLOR[i],marginBottom:6}}>
                     {TUTO_NUM[i]} · {T((chapitres[i]||{}).t||"").toUpperCase()}</div>
                   {rows.map(k=>(
                     <div key={k} style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,flexWrap:"wrap"}}>
@@ -2563,7 +3057,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
         <span style={{fontSize:34,filter:badge?"none":"grayscale(1) opacity(.45)"}}>🏆</span>
         <span style={{flex:1}}>
           <span style={{display:"block",fontWeight:800,fontSize:15,color:badge?"#1a1228":PAL.text}}>{badge?t.tutoBadgeOn:t.tutoBadgeOff}</span>
-          <span style={{display:"block",fontSize:11.5,fontWeight:700,marginTop:2,color:badge?"#3a2a00":PAL.textDim}}>{badge?t.tutoBadgeOnSub:t.tutoBadgeOffSub}</span>
+          <span style={{display:"block",fontSize:12.5,fontWeight:700,marginTop:2,color:badge?"#3a2a00":PAL.textDim}}>{badge?t.tutoBadgeOnSub:t.tutoBadgeOffSub}</span>
           {badge&&<button onClick={share} style={{marginTop:9,border:"none",cursor:"pointer",borderRadius:12,padding:"8px 14px",fontFamily:"inherit",
             fontWeight:800,fontSize:13,color:PAL.gold,background:"#1a1228"}}>{copied?"✓ "+t.tutoCopied:"📤 "+t.tutoBadgeShare}</button>}
         </span>
@@ -2576,7 +3070,7 @@ function TutoScreen({ onBack, t, onSolveur, startStep=null }){
         <span style={{fontSize:24}}>🧩</span>
         <span style={{flex:1}}>
           <span style={{display:"block",fontWeight:800,fontSize:14.5,color:"#e9f8ff"}}>{t.tutoStuck}</span>
-          <span style={{display:"block",fontSize:11.5,color:"#a9dcff",fontWeight:600,marginTop:2}}>{t.tutoStuckSub}</span>
+          <span style={{display:"block",fontSize:12.5,color:"#a9dcff",fontWeight:600,marginTop:2}}>{t.tutoStuckSub}</span>
         </span>
         <span style={{fontSize:20,fontWeight:800,color:"#7fe3ff"}}>›</span>
       </button>}
@@ -2602,7 +3096,7 @@ function StatChip({ label, value, color, bg, ring, labelColor }){
   return (
     <div style={{background:bg||PAL.card,borderRadius:14,padding:"8px 14px",textAlign:"center",boxShadow:`0 0 0 2px ${ring||PAL.gold}`}}>
       <div style={{fontWeight:700,fontSize:17,color}}>{value}</div>
-      <div style={{fontSize:10,color:labelColor||PAL.textFaint,fontWeight:600,letterSpacing:.5}}>{label}</div>
+      <div style={{fontSize:12.5,color:labelColor||PAL.textFaint,fontWeight:600,letterSpacing:.5}}>{label}</div>
     </div>
   );
 }
@@ -2761,7 +3255,7 @@ function PlayerBadge({ tone, t }){
     <>
       <button onClick={()=>setOpen(true)} style={{display:"inline-flex",alignItems:"center",gap:6,flexShrink:0,
         border:"none",cursor:"pointer",fontFamily:"inherit",
-        borderRadius:999,padding:"5px 11px 5px 8px",maxWidth:150,
+        borderRadius:999,padding:"7px 11px 7px 8px",maxWidth:118,
         background: tone==="paper" ? "#ffffff"
                  : tone==="wood"  ? "#fbeed8"
                  : tone==="neon"  ? "#1c1745" : PAL.card,
@@ -2770,10 +3264,10 @@ function PlayerBadge({ tone, t }){
                  : tone==="neon"  ? `0 0 0 1.5px ${SKINS.sudoku.color}, 0 0 10px ${SKINS.sudoku.color}55`
                  : `0 0 0 1.5px ${PAL.cardHi}`}}>
         <span style={{fontSize:15,lineHeight:1}}>{p.emoji}</span>
-        <span style={{fontWeight:800,fontSize:12,lineHeight:1,overflow:"hidden",
+        <span style={{fontWeight:800,fontSize:13,lineHeight:1,overflow:"hidden",
           textOverflow:"ellipsis",whiteSpace:"nowrap",
           color: clair ? (tone==="wood" ? "#4a3418" : "#132a4d") : PAL.text}}>{p.name}</span>
-        <span style={{fontSize:9,opacity:.6,flexShrink:0,
+        <span style={{fontSize:12,opacity:.6,flexShrink:0,
           color: clair ? (tone==="wood" ? "#4a3418" : "#132a4d") : PAL.text}}>▾</span>
       </button>
       {open&&<ProfileModal t={t} onClose={()=>setOpen(false)} onChange={()=>setTick(x=>x+1)}/>}
@@ -2782,15 +3276,29 @@ function PlayerBadge({ tone, t }){
 }
 
 /* ─── Header d'écran de jeu ───────────────────────────────────── */
-function Header({ onBack, title, color, sub, t, bg, border, shadow, tone }){
+/* Haut d'écran identique partout : ← retour à gauche, titre au centre (une seule ligne),
+   joueur à droite, et « ? » tout à droite quand l'écran a une aide */
+function Header({ onBack, title, color, sub, t, bg, border, shadow, tone, onHelp, maxWidth=420, mb=14, backLabel }){
+  const clair = tone==="paper" || tone==="wood";
+  const dim = tone==="wood" ? "#8a6539" : tone==="paper" ? "#2a4570" : PAL.textDim;
+  const hb = tone==="paper" ? {b:"#2a4570",bg:"#ffffff",c:"#132a4d",sh:"0 3px 0 #2a4570"}
+           : tone==="wood"  ? {b:"#c69c6d",bg:"#fbeed8",c:"#4a3418",sh:"0 3px 0 #8a6539"}
+           : tone==="mono"  ? {b:"#ffffff",bg:"#ffffff",c:"#0d0d0d",sh:"0 3px 0 #8a8a8f"}
+           : tone==="neon"  ? {b:color,bg:"#161236",c:color,sh:`0 0 10px ${color}66`}
+           : {b:border||PAL.gold,bg:PAL.card,c:color||PAL.gold,sh:`0 3px 0 ${PAL.bg2}`};
   return (
-    <div style={{width:"100%",maxWidth:380,display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
-      <GhostBtn onClick={onBack} color={color} bg={bg} border={border} shadow={shadow}>{t.menu}</GhostBtn>
-      <div style={{flex:1,minWidth:0}}>
-        <div style={{fontWeight:700,fontSize:20,color}}>{title}</div>
-        {sub&&<div style={{fontSize:12,color:PAL.textFaint,fontWeight:600}}>{sub}</div>}
+    <div style={{width:"100%",maxWidth,marginBottom:mb,boxSizing:"border-box"}}>
+      <div style={{display:"flex",alignItems:"center",gap:8,minHeight:42}}>
+        <GhostBtn onClick={onBack} color={color} bg={bg} border={border} shadow={shadow}>{backLabel||t.menu}</GhostBtn>
+        <span style={{flex:1}}/>
+        <PlayerBadge tone={tone==="mono"?undefined:tone} t={t}/>
+        {onHelp&&<button onClick={onHelp} aria-label="?" style={{width:38,height:38,flexShrink:0,borderRadius:12,cursor:"pointer",fontFamily:"inherit",
+          fontSize:18,fontWeight:800,border:`2px solid ${hb.b}`,background:hb.bg,color:hb.c,boxShadow:hb.sh}}>?</button>}
       </div>
-      <PlayerBadge tone={tone} t={t}/>
+      {(title||sub)&&<div style={{textAlign:"center",marginTop:10}}>
+        {title&&<div style={{fontWeight:700,fontSize:21,lineHeight:1.15,color}}>{title}</div>}
+        {sub&&<div style={{fontSize:13,color:dim,fontWeight:600,marginTop:3}}>{sub}</div>}
+      </div>}
     </div>
   );
 }
@@ -3019,8 +3527,8 @@ function ChallengeScreen({ onBack, t, skin, daily, forceMode }){
                         const tileRing = neon?SKINS.sudoku.color:(wood?"#c69c6d":(paper?"#2a4570":PAL.gold));
                         const tileLabel = wood?"#4a3418":(paper?"#132a4d":PAL.textDim);
                         return <div key={i} style={{flex:1,background:tileBg,borderRadius:12,padding:"10px 4px",textAlign:"center",opacity:ok?1:.45,boxShadow:ok?`0 0 0 2px ${tileRing}`:"none"}}>
-                          <div style={{fontSize:20}}>{OBJ_E[i]}</div>
-                          <div style={{fontSize:9,color:tileLabel,fontWeight:600,marginTop:2}}>{o}</div>
+                          <div style={{fontSize:20,color:neon?SKINS.sudoku.color:tileLabel}}>{OBJ_E[i]}</div>
+                          <div style={{fontSize:12,color:tileLabel,fontWeight:600,marginTop:2}}>{o}</div>
                         </div>;
                       })}
                     </div>
@@ -3078,7 +3586,7 @@ function ChallengeScreen({ onBack, t, skin, daily, forceMode }){
             <div style={{borderRadius:22,padding:"14px 22px",marginBottom:14,animation:"pop .35s ease-out",
               background:th?`linear-gradient(180deg,${th.plaque1},${th.plaque2})`:PAL.card,
               boxShadow:th?th.plaqueRing:`0 0 0 2px ${PAL.gold}`}}>
-              <div style={{fontSize:11,letterSpacing:2,color:th?th.ink2:PAL.textFaint,fontWeight:700}}>{isRecord?"🏆":"⏱️"}</div>
+              <div style={{fontSize:12.5,letterSpacing:2,color:th?th.ink2:PAL.textFaint,fontWeight:700}}>{isRecord?"🏆":"⏱️"}</div>
               <div style={{fontWeight:800,fontSize:44,lineHeight:1.05,fontVariantNumeric:"tabular-nums",
                 color:th?th.ink:(isRecord?PAL.gold:color)}}>{fmt(ms)}</div>
             </div>
@@ -3117,21 +3625,21 @@ function ChallengeScreen({ onBack, t, skin, daily, forceMode }){
    grandes images (Chess, Sudocube Mono) ou couleurs unies (Classique). */
 /* Les cubes de la collection RUR'U' que l'on peut chronométrer */
 const CHRONO_CUBES = [
-  { id:"monstro", fr:"Monstro", en:"Monstro", color:"#2fd46b" }, { id:"classic", fr:"Classique", en:"Classic", color:"#2f7bff" },
+  { id:"monstro", fr:"Monstro", en:"Monstro", color:"#2fd46b" }, { id:"classic", fr:"Classique", en:"Classic", de:"Klassik", color:"#2f7bff" },
   { id:"sudoku", fr:"Sudocube", en:"Sudocube", color:"#ff2b2b" }, { id:"illusion", fr:"Illusion", en:"Illusion", color:"#ffd60a" },
   { id:"chesscube", fr:"Chess", en:"Chess", color:"#22c7e8" }, { id:"sudomono", fr:"Sudo Mono", en:"Sudo Mono", color:"#ff4fb0" },
-  { id:"savants", fr:"Scientifiques", en:"Scientists", color:"#a066ff" }, { id:"civi", fr:"Civilisations", en:"Civilisations", color:"#ff8a1a" },
+  { id:"savants", fr:"Scientifiques", en:"Scientists", de:"Wissenschaftler", color:"#a066ff" }, { id:"civi", fr:"Civilisations", en:"Civilisations", de:"Zivilisationen", color:"#ff8a1a" },
 ];
 function ChronoCubePicker({ t, value, onChange }){
-  const en = t.go && t.go.indexOf("GO")>=0 && t.replay==="↻ Replay";
+  const lk = LANG_OF(t);
   return (
     <div style={{width:"100%",maxWidth:340,marginBottom:6}}>
-      <div style={{fontSize:11.5,fontWeight:800,letterSpacing:1.5,color:PAL.textDim,textAlign:"center",marginBottom:8}}>{t.chronoPickCube}</div>
+      <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1.5,color:PAL.textDim,textAlign:"center",marginBottom:8}}>{t.chronoPickCube}</div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6}}>
         {CHRONO_CUBES.map(c=>{ const on=value===c.id; return (
           <button key={c.id} onClick={()=>onChange(c.id)} style={{border:"none",cursor:"pointer",borderRadius:12,padding:"7px 2px",fontFamily:"inherit",
-            fontWeight:800,fontSize:11.5,lineHeight:1.15,color:on?"#1a1228":PAL.text,background:on?c.color:PAL.card,
-            boxShadow:on?`0 3px 0 ${shade(c.color,-55)}`:`0 3px 0 ${PAL.bg2}, 0 0 0 2px ${c.color}88`}}>{en?c.en:c.fr}</button>); })}
+            fontWeight:800,fontSize:12.5,lineHeight:1.15,color:on?"#1a1228":PAL.text,background:on?c.color:PAL.card,
+            boxShadow:on?`0 3px 0 ${shade(c.color,-55)}`:`0 3px 0 ${PAL.bg2}, 0 0 0 2px ${c.color}88`}}>{c[lk]||c.en}</button>); })}
       </div>
     </div>
   );
@@ -3314,7 +3822,7 @@ function splitWeakest(stages){
 }
 /* mini-courbe des derniers temps */
 function MiniCurve({ times, color, w=86, h=26 }){
-  const v=(times||[]).slice(-5); if(v.length<2) return <span style={{fontSize:10.5,color:PAL.textFaint,fontWeight:700}}>—</span>;
+  const v=(times||[]).slice(-5); if(v.length<2) return <span style={{fontSize:12,color:PAL.textFaint,fontWeight:700}}>—</span>;
   const mx=Math.max(...v), mn=Math.min(...v), sp=mx-mn||1;
   const pts=v.map((x,i)=>[i/(v.length-1)*(w-6)+3, 3+(x-mn)/sp*(h-6)]);
   return <svg width={w} height={h} style={{display:"block"}}><polyline points={pts.map(p=>p.join(",")).join(" ")} fill="none" stroke={color} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/>
@@ -3461,7 +3969,7 @@ function StageProgress({ stageIdx, labels }){
               color:i<=stageIdx?"#ffffff":PAL.textFaint,fontWeight:800}}>
               {i<stageIdx?"✓":i+1}
             </span>
-            <span style={{fontSize:8.5,fontWeight:700,color:i===stageIdx?cur:PAL.textFaint,textAlign:"center",
+            <span style={{fontSize:12.5,fontWeight:700,color:i===stageIdx?cur:PAL.textFaint,textAlign:"center",
               overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",width:"100%"}}>{labels[i]}</span>
           </div>
           {i<4&&<div style={{height:2,flex:.5,background:i<stageIdx?PAL.green:PAL.cardHi,marginBottom:14}}/>}
@@ -3593,10 +4101,7 @@ function SplitRaceScreen({ onBack, t, onDrill }){
 
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 16px 44px",minHeight:"100vh",position:"relative",zIndex:1}}>
-      {ph==="start"
-        ? <div style={{width:"100%",maxWidth:wide?520:400,display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-            <GhostBtn onClick={handleExit} color={PAL.blue}>{t.menu}</GhostBtn><span style={{marginLeft:"auto"}}><PlayerBadge t={t}/></span></div>
-        : <Header onBack={handleExit} t={t} color={PAL.blue} title={`🏁 ${t.splitRace}`}/>}
+      <Header onBack={handleExit} t={t} color={PAL.blue} title={ph==="start"?null:`🏁 ${t.splitRace}`} maxWidth={wide?520:420}/>
 
       {ph==="start"&&(()=>{ const weak=splitWeakest(stats.stages||{}); return (
         <div style={{width:"100%",maxWidth:wide?520:400,display:"flex",flexDirection:"column",alignItems:"stretch"}}>
@@ -3608,11 +4113,11 @@ function SplitRaceScreen({ onBack, t, onDrill }){
             {[["🏆",fmt2(stats.bestTotal),t.splitRacePB],["🏁",stats.totalRuns||0,t.splitRaceRuns],["✅",stats.completedRuns||0,t.splitRaceCompletedRuns]].map(([ic,v,l],i)=>(
               <div key={i} style={{flex:1,minWidth:0,background:PAL.card,borderRadius:14,padding:"9px 4px",textAlign:"center",boxShadow:`0 0 0 2px ${PAL.cardHi}`}}>
                 <div style={{fontWeight:800,fontSize:16,color:PAL.text,fontVariantNumeric:"tabular-nums"}}>{ic} {v}</div>
-                <div style={{fontSize:10.5,fontWeight:700,color:PAL.textDim,marginTop:2}}>{l}</div>
+                <div style={{fontSize:12,fontWeight:700,color:PAL.textDim,marginTop:2}}>{l}</div>
               </div>))}
           </div>
           {/* les 5 étapes, avec objectif et record */}
-          <div style={{fontSize:11.5,fontWeight:800,letterSpacing:1.4,color:PAL.textDim,marginBottom:8}}>{t.srSteps.toUpperCase()}</div>
+          <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1.4,color:PAL.textDim,marginBottom:8}}>{t.srSteps.toUpperCase()}</div>
           <div style={{display:"flex",flexDirection:"column",gap:7,marginBottom:14}}>
             {SPLIT_STAGE_KEYS.map((k,i)=>{ const best=(stats.stages[k]||{}).best, c=SPLIT_STAGE_COLORS[i]; return (
               <div key={k} style={{display:"flex",alignItems:"center",gap:10,background:PAL.card,borderRadius:14,padding:"6px 10px 6px 6px",
@@ -3622,16 +4127,16 @@ function SplitRaceScreen({ onBack, t, onDrill }){
                   {(TUTO_STATES[SPLIT_TUTO[i]]||{}).goal&&<TutoCube state={TUTO_STATES[SPLIT_TUTO[i]].goal} size={26}/>}
                 </div>
                 <div style={{flex:1,minWidth:0,fontWeight:800,fontSize:13,color:c}}>{labels[i]}
-                  {weak===i&&<span style={{marginLeft:6,fontSize:9.5,color:PAL.orange}}>⚠ {t.drWeak}</span>}</div>
+                  {weak===i&&<span style={{marginLeft:6,fontSize:12.5,color:PAL.orange}}>⚠ {t.drWeak}</span>}</div>
                 <div style={{textAlign:"right",flexShrink:0}}>
-                  <div style={{fontSize:10,fontWeight:700,color:PAL.textFaint}}>{t.srGoal} {(SPLIT_TARGET[i]/1000).toFixed(0)} s</div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:PAL.textFaint}}>{t.srGoal} {(SPLIT_TARGET[i]/1000).toFixed(0)} s</div>
                   <div style={{fontSize:12.5,fontWeight:800,color:best!=null?PAL.text:PAL.textFaint,fontVariantNumeric:"tabular-nums"}}>{best!=null?"🏆 "+fmt2(best):"—"}</div>
                 </div>
               </div>); })}
           </div>
           {/* conseil */}
           <div style={{background:PAL.card,borderRadius:16,padding:"11px 13px",marginBottom:14,boxShadow:`0 0 0 2px ${PAL.orange}88`}}>
-            <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,color:PAL.orange,marginBottom:4}}>💡 {t.srTip.toUpperCase()}</div>
+            <div style={{fontSize:12.5,fontWeight:800,letterSpacing:1.2,color:PAL.orange,marginBottom:4}}>💡 {t.srTip.toUpperCase()}</div>
             <div style={{fontSize:13,fontWeight:700,color:PAL.text,lineHeight:1.4}}>{weak==null?t.srTipNone:t.srTipTxt.replace("{s}",labels[weak])}</div>
             {weak!=null&&onDrill&&<button onClick={()=>onDrill(weak)} style={{marginTop:9,border:"none",cursor:"pointer",borderRadius:11,padding:"8px 12px",fontFamily:"inherit",
               fontWeight:800,fontSize:12.5,color:"#ffffff",background:SPLIT_STAGE_COLORS[weak]}}>🎯 {t.srTrain} ›</button>}
@@ -3720,7 +4225,7 @@ function SplitRaceScreen({ onBack, t, onDrill }){
             {isPb&&<Confetti/>}
             <div style={{textAlign:"center",borderRadius:22,padding:"16px 26px",marginBottom:14,animation:"pop .35s ease-out",
               background:PAL.card,boxShadow:`0 0 0 2px ${isPb?PAL.gold:PAL.blue}`}}>
-              <div style={{fontSize:11,letterSpacing:2,color:PAL.textFaint,fontWeight:700,marginBottom:4}}>
+              <div style={{fontSize:12.5,letterSpacing:2,color:PAL.textFaint,fontWeight:700,marginBottom:4}}>
                 {SPLIT_STAGE_ICONS[stageIdx]} {labels[stageIdx]} {t.splitRaceStageDone}
               </div>
               <div style={{fontWeight:800,fontSize:40,lineHeight:1.05,fontVariantNumeric:"tabular-nums",
@@ -3787,7 +4292,7 @@ function SplitRaceScreen({ onBack, t, onDrill }){
               <div style={{fontWeight:800,fontSize:12,color:PAL.textDim,letterSpacing:1,textTransform:"uppercase",marginBottom:7,textAlign:"left"}}>{t.srShare}</div>
               <div style={{display:"flex",height:22,borderRadius:8,overflow:"hidden",boxShadow:`0 0 0 2px ${PAL.cardHi}`}}>
                 {entries.map((e,i)=>e.ms==null?null:<div key={e.k} title={e.label} style={{width:`${e.ms/SPLIT_BUDGET*100}%`,background:SPLIT_STAGE_COLORS[i],
-                  display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:800,color:"#ffffff",overflow:"hidden"}}>{e.ms>=5000?i+1:""}</div>)}
+                  display:"flex",alignItems:"center",justifyContent:"center",fontSize:12.5,fontWeight:800,color:"#ffffff",overflow:"hidden"}}>{e.ms>=5000?i+1:""}</div>)}
                 <div style={{flex:1,background:PAL.bg2}}/>
               </div>
             </div>}
@@ -3800,7 +4305,7 @@ function SplitRaceScreen({ onBack, t, onDrill }){
                   <span style={{fontSize:14,fontWeight:800,color:e.ms==null?PAL.textFaint:(best&&e.k===best.k?PAL.gold:PAL.text)}}>
                     {e.ms==null?t.splitRaceNotCompleted:fmt2(e.ms)}
                     {e.ms!=null&&(()=>{ const pb=(stats.stages[e.k]||{}).best; if(pb==null||pb===e.ms) return null; const d=e.ms-pb;
-                      return <span style={{fontSize:11,fontWeight:700,marginLeft:6,color:d>0?PAL.orange:PAL.green}}>({d>0?"+":""}{(d/1000).toFixed(1)})</span>; })()}
+                      return <span style={{fontSize:12.5,fontWeight:700,marginLeft:6,color:d>0?PAL.orange:PAL.green}}>({d>0?"+":""}{(d/1000).toFixed(1)})</span>; })()}
                   </span>
                 </div>
               ))}
@@ -3874,9 +4379,7 @@ function StageDrillPicker({ onBack, t, openDrill, openProgress, openTuto }){
   const W = wide?720:400;
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 16px 110px",minHeight:"100vh",position:"relative",zIndex:1}}>
-      <div style={{width:"100%",maxWidth:W,display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-        <GhostBtn onClick={onBack} color={PAL.purple}>{t.menu}</GhostBtn><span style={{marginLeft:"auto"}}><PlayerBadge t={t}/></span>
-      </div>
+      <Header onBack={onBack} t={t} color={PAL.purple} maxWidth={W} mb={12}/>
       <img src={HC_TH_DRILLS} alt={t.drillTitle} draggable={false} style={{width:"100%",maxWidth:250,borderRadius:20,marginBottom:10,
         boxShadow:"0 0 0 2px #2f5bd6, 0 8px 22px rgba(47,91,214,.25)"}}/>
       <div style={{fontSize:13,fontWeight:700,color:PAL.textDim,textAlign:"center",marginBottom:12}}>{t.drillSub}</div>
@@ -3887,7 +4390,7 @@ function StageDrillPicker({ onBack, t, openDrill, openProgress, openTuto }){
           {[["🏆",sumB!=null?fmt2(sumB):"—",t.drSumBests],["✅",nDone+"/5",t.drStagesDone],["🔁",SPLIT_STAGE_KEYS.reduce((a,k)=>a+(stats[k]?.times?.length||0),0),t.drillTotalReps]].map(([ic,v,l],i)=>(
             <div key={i} style={{flex:1,minWidth:0,background:PAL.card,borderRadius:14,padding:"9px 4px",textAlign:"center",boxShadow:`0 0 0 2px ${PAL.cardHi}`}}>
               <div style={{fontWeight:800,fontSize:16,color:PAL.text,fontVariantNumeric:"tabular-nums"}}>{ic} {v}</div>
-              <div style={{fontSize:10.5,fontWeight:700,color:PAL.textDim,marginTop:2}}>{l}</div>
+              <div style={{fontSize:12,fontWeight:700,color:PAL.textDim,marginTop:2}}>{l}</div>
             </div>))}
         </div>
         <div style={{fontSize:12,fontWeight:800,color:PAL.purple,textAlign:"right",marginTop:7}}>📊 {t.drillProgress} ›</div>
@@ -3903,7 +4406,7 @@ function StageDrillPicker({ onBack, t, openDrill, openProgress, openTuto }){
       <div style={{width:"100%",maxWidth:W,display:"grid",gridTemplateColumns:wide?"1fr 1fr":"1fr",gap:12}}>
         {SPLIT_STAGE_KEYS.map((k,i)=>{ const st=stats[k]||{}, c=SPLIT_STAGE_COLORS[i], isNew=!(st.times||[]).length; return (
           <div key={k} style={{background:PAL.card,borderRadius:18,padding:"10px 12px",boxShadow:`0 0 0 2px ${weak===i?PAL.orange:c}`,position:"relative"}}>
-            {(weak===i||isNew)&&<span style={{position:"absolute",top:-9,right:12,fontSize:10.5,fontWeight:800,borderRadius:999,padding:"3px 9px",
+            {(weak===i||isNew)&&<span style={{position:"absolute",top:-9,right:12,fontSize:12,fontWeight:800,borderRadius:999,padding:"3px 9px",
               background:weak===i?PAL.orange:"#ffffff",color:"#1a1228"}}>{weak===i?"⚠ "+t.drWeak:"✨ "+t.drNew}</span>}
             <button onClick={()=>openDrill(i)} style={{display:"flex",alignItems:"center",gap:10,width:"100%",border:"none",background:"transparent",cursor:"pointer",padding:0,textAlign:"left",fontFamily:"inherit"}}>
               <div style={{width:54,height:52,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
@@ -3915,7 +4418,7 @@ function StageDrillPicker({ onBack, t, openDrill, openProgress, openTuto }){
               </div>
               <div style={{flexShrink:0,textAlign:"right"}}>
                 <MiniCurve times={st.times} color={c}/>
-                <div style={{fontSize:9.5,fontWeight:700,color:PAL.textFaint,marginTop:2}}>{t.drLast}</div>
+                <div style={{fontSize:12.5,fontWeight:700,color:PAL.textFaint,marginTop:2}}>{t.drLast}</div>
               </div>
               <span style={{fontSize:20,color:c,fontWeight:800,flexShrink:0}}>›</span>
             </button>
@@ -3945,7 +4448,7 @@ function DrillProgressScreen({ onBack, t }){
       {sumBests!=null&&(
         <div style={{width:"100%",maxWidth:380,textAlign:"center",borderRadius:20,padding:"16px 20px",marginBottom:16,
           background:PAL.card,boxShadow:`0 0 0 2px ${PAL.gold}`}}>
-          <div style={{fontSize:11,fontWeight:700,color:PAL.textDim,letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>{t.drillSumBests}</div>
+          <div style={{fontSize:12.5,fontWeight:700,color:PAL.textDim,letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>{t.drillSumBests}</div>
           <div style={{fontWeight:800,fontSize:34,color:PAL.gold,fontVariantNumeric:"tabular-nums"}}>{fmt2(sumBests)}</div>
         </div>
       )}
@@ -3961,9 +4464,9 @@ function DrillProgressScreen({ onBack, t }){
               <span style={{fontSize:26,flexShrink:0}}>{SPLIT_STAGE_ICONS[i]}</span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontWeight:800,fontSize:14,color:SPLIT_STAGE_COLORS[i]}}>{labels[i]}
-                  {isWeak&&<span style={{marginLeft:7,fontSize:10,fontWeight:800,color:PAL.orange}}>{t.drillWeakest}</span>}
+                  {isWeak&&<span style={{marginLeft:7,fontSize:12.5,fontWeight:800,color:PAL.orange}}>{t.drillWeakest}</span>}
                 </div>
-                <div style={{fontSize:11,color:PAL.textDim,fontWeight:600,marginTop:2}}>{st.times.length} {t.drillReps.toLowerCase()}</div>
+                <div style={{fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:2}}>{st.times.length} {t.drillReps.toLowerCase()}</div>
               </div>
               <div style={{fontWeight:800,fontSize:19,color:st.best!=null?PAL.text:PAL.textFaint,fontVariantNumeric:"tabular-nums",flexShrink:0}}>
                 {fmt2(st.best)}
@@ -4090,7 +4593,7 @@ function StageDrillScreen({ onBack, t, targetIdx }){
               boxShadow:`0 0 0 2px ${PAL.cardHi}`,display:"flex",alignItems:"center",gap:12,textAlign:"left"}}>
               <span style={{fontSize:30,lineHeight:1,flexShrink:0}}>🎲</span>
               <div>
-                <div style={{fontSize:11,fontWeight:700,color:PAL.textDim,letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>{t.randomScrambleTitle}</div>
+                <div style={{fontSize:12.5,fontWeight:700,color:PAL.textDim,letterSpacing:1,textTransform:"uppercase",marginBottom:4}}>{t.randomScrambleTitle}</div>
                 <div style={{fontSize:14,fontWeight:700,color:PAL.text,lineHeight:1.45}}>{t.randomScramble}</div>
               </div>
             </div>
@@ -4151,7 +4654,7 @@ function StageDrillScreen({ onBack, t, targetIdx }){
           <div style={{marginBottom:10}}><Cube3D color={color} stageIdx={targetIdx}/></div>
           <div style={{textAlign:"center",borderRadius:22,padding:"14px 26px",marginBottom:16,animation:"pop .35s ease-out",
             background:PAL.card,boxShadow:`0 0 0 2px ${lastIsPb?PAL.gold:color}`}}>
-            <div style={{fontSize:11,letterSpacing:2,color:PAL.textFaint,fontWeight:700,marginBottom:4}}>
+            <div style={{fontSize:12.5,letterSpacing:2,color:PAL.textFaint,fontWeight:700,marginBottom:4}}>
               {SPLIT_STAGE_ICONS[targetIdx]} {labels[targetIdx]}
             </div>
             <div style={{fontWeight:800,fontSize:44,lineHeight:1.05,fontVariantNumeric:"tabular-nums",
@@ -4284,7 +4787,7 @@ function DuelScreen({ onBack, t, skin, full }){
         background:"radial-gradient(circle at 50% -10%, #fffdf8 0%, #fbeed8 55%, #f3ddb8 100%)"}}/>}
       {paper&&<div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",
         background:"radial-gradient(circle at 50% -10%, #ffffff 0%, #eef1f4 55%, #dfe3e8 100%)"}}/>}
-      <Header onBack={onBack} t={t} color={PAL.green} title={`⚔️ ${t.duel}`} sub={t.whoDuels}/>
+      <Header onBack={onBack} t={t} tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} color={paper?"#132a4d":(wood?"#4a3418":PAL.green)} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)} border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)} title={`⚔️ ${t.duel}`} sub={t.whoDuels}/>
 
       <div style={{fontSize:13,color:wood?"#8a6539":(paper?"#4a6a96":PAL.textDim),fontWeight:600,
         maxWidth:340,textAlign:"center",marginBottom:16,lineHeight:1.5}}>{t.duelSub2}</div>
@@ -4346,7 +4849,7 @@ function DuelScreen({ onBack, t, skin, full }){
         background:"radial-gradient(circle at 50% -10%, #fffdf8 0%, #fbeed8 55%, #f3ddb8 100%)"}}/>}
       {paper&&<div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",
         background:"radial-gradient(circle at 50% -10%, #ffffff 0%, #eef1f4 55%, #dfe3e8 100%)"}}/>}
-      <Header onBack={onBack} t={t} color={PAL.green} title={`⚔️ ${t.duel}`}/>
+      <Header onBack={onBack} t={t} tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} color={paper?"#132a4d":(wood?"#4a3418":PAL.green)} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)} border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)} title={`⚔️ ${t.duel}`}/>
       <div style={{background:PAL.card,borderRadius:20,padding:"20px 18px",maxWidth:340,width:"100%",boxShadow:`0 0 0 2px ${PAL.gold}`}}>
         {(full?t.duelSolveRules:t.duelRules).map((r,i,arr)=>(
           <div key={i} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:i<arr.length-1?12:0}}>
@@ -4368,7 +4871,7 @@ function DuelScreen({ onBack, t, skin, full }){
       {paper&&<div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",
         background:"radial-gradient(circle at 50% -10%, #ffffff 0%, #eef1f4 55%, #dfe3e8 100%)"}}/>}
       <Confetti/>
-      <Header onBack={onBack} t={t} color={PAL.green} title={t.finalScore}/>
+      <Header onBack={onBack} t={t} tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} color={paper?"#132a4d":(wood?"#4a3418":PAL.green)} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)} border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)} title={t.finalScore}/>
       <div style={{fontWeight:700,fontSize:30,color:PAL.gold,margin:"10px 0 18px",animation:"pop .4s ease-out"}}>
         {p1T<p2T?`🏆 ${nomA} ${t.wins}`:p2T<p1T?`🏆 ${nomB} ${t.wins}`:t.tie}
       </div>
@@ -4381,7 +4884,7 @@ function DuelScreen({ onBack, t, skin, full }){
           </div>
         ))}
         <div style={{display:"flex",justifyContent:"space-between",padding:"10px 4px 2px",fontSize:15,fontWeight:700,color:PAL.text,borderTop:`2px solid ${PAL.cardHi}`,marginTop:6}}>
-          <span style={{color:PAL.textFaint,fontSize:11}}>{t.total}</span>
+          <span style={{color:PAL.textFaint,fontSize:12.5}}>{t.total}</span>
           <span style={{color:p1T<p2T?PAL.gold:PAL.text}}>{fmt(p1T)}</span>
           <span style={{color:p2T<p1T?PAL.gold:PAL.text}}>{fmt(p2T)}</span>
         </div>
@@ -4427,7 +4930,7 @@ function DuelScreen({ onBack, t, skin, full }){
             {nom}{p.pen?" · 😈+30s":""}</div>
           <div style={{fontSize:dn?30:24,fontWeight:800,letterSpacing:.5,marginTop:4,color:dn?(p.pen?PAL.red:col):"#1a1228",fontVariantNumeric:"tabular-nums"}}>
             {dn?fmt(eff(p)):t.iDone}</div>
-          {!dn&&<div style={{fontSize:11.5,fontWeight:700,color:"#1a1228",opacity:.6,marginTop:3}}>👆 {t.tapHalf}</div>}
+          {!dn&&<div style={{fontSize:12.5,fontWeight:700,color:"#1a1228",opacity:.6,marginTop:3}}>👆 {t.tapHalf}</div>}
         </button>
       );
     };
@@ -4461,7 +4964,7 @@ function DuelScreen({ onBack, t, skin, full }){
   }
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 16px 44px",minHeight:"100vh",position:"relative",zIndex:1}}>
-      <Header onBack={onBack} t={t} color={PAL.green} title={`⚔️ ${t.round} ${round}/${R}`}/>
+      <Header onBack={onBack} t={t} tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} color={paper?"#132a4d":(wood?"#4a3418":PAL.green)} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)} border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)} title={`⚔️ ${t.round} ${round}/${R}`}/>
       {ph==="ready"&&(
         <>
           <div style={{marginTop:22,marginBottom:14,width:"100%",display:"flex",justifyContent:"center"}}>
@@ -4680,7 +5183,7 @@ function discMakeQuiz(s){
   });
 }
 
-function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, onBack, t, kids, toggleKids, onChrono, on3d }){
+function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, onBack, t, kids, toggleKids, onChrono, on3d, onNotice }){
   const wide = useWide();
   const W = wide?760:420;
   const KS = "rurucube_disc_seen_"+kind, KQ = "rurucube_disc_quiz_"+kind;
@@ -4689,6 +5192,8 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
   const [seen,setSeen] = useState(()=>discLoad(KS));
   const [quizBest,setQuizBest] = useState(()=>discLoad(KQ));
   const [quiz,setQuiz] = useState(null);          /* {qs, i, picked, score, done} */
+  useBackLayer(open!==null, ()=>setOpen(null));
+  useBackLayer(quiz!==null, ()=>setQuiz(null));
   const s = list.find(x=>x.id===sel);
   useEffect(()=>{ window.scrollTo(0,0); setOpen(null); setQuiz(null); },[sel]);
 
@@ -4714,9 +5219,9 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
   if(!s) return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"18px 14px 110px",minHeight:"100vh",position:"relative",zIndex:1,boxSizing:"border-box",overflowX:"hidden"}}>
       <div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",background:"linear-gradient(180deg,#f4faff 0%,#e4f1fd 55%,#d9eafa 100%)"}}/>
-      <div style={{width:"100%",maxWidth:W,display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
-        <GhostBtn onClick={onBack} color={ink} bg="#ffffff" border="#2a4570" shadow="#2a4570">{t.menu}</GhostBtn>
-      </div>
+      <Header onBack={onBack} t={t} tone="paper" color={ink} bg="#ffffff" border="#2a4570" shadow="#2a4570" maxWidth={W} mb={12}/>
+      {onNotice&&<NoticeBtn t={t} color={kind==="civi"?"#e07a12":"#8a55f0"} onClick={onNotice} tone="paper" maxWidth={W} mt={0}/>}
+      {onNotice&&<div style={{height:14}}/>}
 
       {/* bannière : photo + titre + collection */}
       <div style={{width:"100%",maxWidth:W,borderRadius:22,overflow:"hidden",position:"relative",marginBottom:4,
@@ -4726,8 +5231,8 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
           <div style={{fontWeight:800,fontSize:22,lineHeight:1.1,color:"#ffcf3f",textShadow:"0 2px 6px rgba(0,0,0,.6)"}}>{icon} {title}</div>
           <div style={{fontSize:12,fontWeight:700,opacity:.9,marginTop:3}}>{sub}</div>
           <div style={{display:"flex",gap:8,marginTop:9,flexWrap:"wrap"}}>
-            <span style={{fontSize:11.5,fontWeight:800,borderRadius:999,padding:"4px 10px",background:"#ffffffee",color:ink}}>🔎 {t.discTotal.replace("{n}",seenSyms).replace("{t}",totalSyms)}</span>
-            <span style={{fontSize:11.5,fontWeight:800,borderRadius:999,padding:"4px 10px",background:"#ffcf3f",color:ink}}>⭐ {t.discQuizDone.replace("{n}",quizOk).replace("{t}",list.length)}</span>
+            <span style={{fontSize:12.5,fontWeight:800,borderRadius:999,padding:"4px 10px",background:"#ffffffee",color:ink}}>🔎 {t.discTotal.replace("{n}",seenSyms).replace("{t}",totalSyms)}</span>
+            <span style={{fontSize:12.5,fontWeight:800,borderRadius:999,padding:"4px 10px",background:"#ffcf3f",color:ink}}>⭐ {t.discQuizDone.replace("{n}",quizOk).replace("{t}",list.length)}</span>
           </div>
         </div>
       </div>
@@ -4736,7 +5241,7 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
       </div>
       <div style={{width:"100%",maxWidth:W,fontSize:12.5,fontWeight:600,color:dim,lineHeight:1.45,margin:"6px 0 4px"}}>{intro}</div>
 
-      <div style={{width:"100%",maxWidth:W,fontSize:11,fontWeight:800,letterSpacing:1.4,color:dim,margin:"8px 0 0"}}>🎓 {lvl.toUpperCase()}</div>
+      <div style={{width:"100%",maxWidth:W,fontSize:12.5,fontWeight:800,letterSpacing:1.4,color:dim,margin:"8px 0 0"}}>🎓 {lvl.toUpperCase()}</div>
       {ageToggle(false)}
 
       {/* les 6 fiches */}
@@ -4753,14 +5258,14 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
                 </div>
                 <div style={{flex:1,minWidth:0}}>
                   <div style={{fontWeight:800,fontSize:13.5,color:ink,lineHeight:1.15}}>{sv.name}</div>
-                  <div style={{fontSize:10.5,color:"#2a4570",fontWeight:600,lineHeight:1.25,marginTop:3}}>{sv.tag}</div>
+                  <div style={{fontSize:12,color:"#2a4570",fontWeight:600,lineHeight:1.25,marginTop:3}}>{sv.tag}</div>
                 </div>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:6,marginTop:9}}>
                 <div style={{flex:1,height:6,borderRadius:99,background:"#ffffff88",overflow:"hidden"}}>
                   <div style={{width:`${nS/sv.items.length*100}%`,height:"100%",background:nS===sv.items.length?"#1fb36b":ink}}/>
                 </div>
-                <span style={{fontSize:10.5,fontWeight:800,color:ink,fontVariantNumeric:"tabular-nums"}}>{nS}/{sv.items.length}</span>
+                <span style={{fontSize:12,fontWeight:800,color:ink,fontVariantNumeric:"tabular-nums"}}>{nS}/{sv.items.length}</span>
               </div>
             </div>
           </button>); })}
@@ -4776,7 +5281,7 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
           <img src={photo} alt="" draggable={false} style={{width:62,height:62,borderRadius:12,objectFit:"contain",background:"#eef4fb",flexShrink:0}}/>
           <div style={{flex:1,minWidth:0,textAlign:"left"}}>
             <div style={{fontWeight:800,fontSize:14.5,color:ink}}>🎁 {t.discShopTitle}</div>
-            <div style={{fontSize:11.5,fontWeight:600,color:dim,marginTop:2}}>{t.discShopSub}</div>
+            <div style={{fontSize:12.5,fontWeight:600,color:dim,marginTop:2}}>{t.discShopSub}</div>
           </div>
           <span style={{flexShrink:0,fontSize:12,fontWeight:800,color:ink,background:"#ffcf3f",borderRadius:10,padding:"8px 10px"}}>{t.discShopBtn}</span>
         </div>
@@ -4812,7 +5317,7 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
           </div>
           <div style={{flex:1,minWidth:0}}>
             <div style={{fontWeight:800,fontSize:18,color:col,lineHeight:1.1}}>{s.name}</div>
-            <div style={{fontSize:11,color:"#cbb89a",fontWeight:600,marginTop:2}}>{s.tag}</div>
+            <div style={{fontSize:12.5,color:"#cbb89a",fontWeight:600,marginTop:2}}>{s.tag}</div>
           </div>
         </div>
 
@@ -4843,10 +5348,10 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
                 <button key={i} onClick={()=>openItem(on?null:key)} style={{border:"none",cursor:"pointer",padding:0,aspectRatio:"1",borderRadius:12,overflow:"hidden",position:"relative",
                   background:tile?"transparent":`${col}33`,boxShadow:on?`0 0 0 3px ${col} inset`:"none",transform:on?"scale(.94)":"none",transition:"transform .15s"}}>
                   {tile?<img src={tile} alt="" draggable={false} style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>:(idx===-1?s.emoji:i+1)}
-                  {vu&&<span style={{position:"absolute",top:3,left:4,width:17,height:17,borderRadius:"50%",background:"#1fb36b",color:"#fff",fontSize:11,fontWeight:800,
+                  {vu&&<span style={{position:"absolute",top:3,left:4,width:17,height:17,borderRadius:"50%",background:"#1fb36b",color:"#fff",fontSize:12.5,fontWeight:800,
                     display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 1px 3px rgba(0,0,0,.5)"}}>✓</span>}
                   <span style={{position:"absolute",bottom:3,right:4,width:17,height:17,borderRadius:5,background:on?col:"rgba(0,0,0,.6)",color:on?"#1a1228":"#fff",
-                    fontSize:11,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center"}}>{i+1}</span>
+                    fontSize:12.5,fontWeight:700,display:"flex",alignItems:"center",justifyContent:"center"}}>{i+1}</span>
                 </button>); })}
           </div>
           {open==null&&<div style={{...card,display:"flex",alignItems:"center",gap:10,padding:"11px 13px"}}>
@@ -4856,10 +5361,10 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
           <div style={{display:"flex",gap:10,marginTop:12}}>
             {s.tiles&&<button onClick={startQuiz} style={{flex:1,border:"none",cursor:"pointer",borderRadius:16,padding:"12px 8px",fontFamily:"inherit",
               background:`linear-gradient(180deg,${shade(col,25)},${col})`,color:"#1a1228",fontWeight:800,fontSize:14,boxShadow:`0 4px 0 ${shade(col,-60)}`}}>
-              🧠 {t.discQuizBtn}{(quizBest[s.id]||0)>=3?" ⭐":""}<div style={{fontSize:10.5,fontWeight:700,opacity:.75,marginTop:2}}>{t.discQuizSub}</div></button>}
+              🧠 {t.discQuizBtn}{(quizBest[s.id]||0)>=3?" ⭐":""}<div style={{fontSize:12,fontWeight:700,opacity:.75,marginTop:2}}>{t.discQuizSub}</div></button>}
             <button onClick={on3d} style={{flex:1,border:"none",cursor:"pointer",borderRadius:16,padding:"12px 8px",fontFamily:"inherit",
               background:"#2a1f14",color:"#f3e7d3",fontWeight:800,fontSize:14,boxShadow:`0 0 0 2px ${col}88`}}>
-              🧊 {t.disc3d}<div style={{fontSize:10.5,fontWeight:700,opacity:.7,marginTop:2}}>{t.cube3dSub}</div></button>
+              🧊 {t.disc3d}<div style={{fontSize:12,fontWeight:700,opacity:.7,marginTop:2}}>{t.cube3dSub}</div></button>
           </div>
         </>}
 
@@ -4926,7 +5431,7 @@ function DiscoverScreen({ kind, list, photo, title, sub, intro, icon, shopUrl, o
             {open==="bio" ? (
               <div style={{display:"flex",flexDirection:"column",gap:8}}>
                 {[["🎂",t.bioBirth,bio.birth],["🕊️",t.bioDeath,bio.death],["🧭",t.bioPath,bio.path],["💡",t.bioVision,bio.vision]].filter(x=>x[2]).map(([ic,l,v])=>(
-                  <div key={l}><div style={{fontSize:11,letterSpacing:1,fontWeight:800,color:col,textTransform:"uppercase",marginBottom:2}}>{ic} {l}</div>
+                  <div key={l}><div style={{fontSize:12.5,letterSpacing:1,fontWeight:800,color:col,textTransform:"uppercase",marginBottom:2}}>{ic} {l}</div>
                     <div style={{fontSize:14,color:"#f3e7d3",fontWeight:500,lineHeight:1.5}}>{v}</div></div>))}
               </div>
             ) : <div style={{fontSize:14.5,color:"#f3e7d3",fontWeight:500,lineHeight:1.6}}>{defOf(open)}</div>}
@@ -4960,7 +5465,7 @@ function LogoBtn({ img, alt, badge, onClick, trim }){
           style={{width:"100%",display:"block",marginTop:`-${tTop}%`,marginBottom:`-${tBot}%`}}/>
       </div>
       {badge&&<div style={{position:"absolute",left:"50%",bottom:8,transform:"translateX(-50%)",
-        background:"rgba(13,11,26,.85)",borderRadius:10,padding:"3px 10px",fontSize:11,fontWeight:700,
+        background:"rgba(13,11,26,.85)",borderRadius:10,padding:"3px 10px",fontSize:12.5,fontWeight:700,
         color:"#fff",whiteSpace:"nowrap"}}>{badge}</div>}
     </button>
   );
@@ -4992,7 +5497,7 @@ function UniversBlock({ icon, title, sub, color, children }){
           boxShadow:`0 4px 0 ${shade(color,-45)}, inset 0 2px 4px rgba(255,255,255,.4)`}}>{icon}</span>
         <div style={{textAlign:"left",flex:1,minWidth:0}}>
           <div style={{fontWeight:700,fontSize:15,color:PAL.text,letterSpacing:.4,lineHeight:1.2}}>{title}</div>
-          <div style={{fontSize:11.5,color:PAL.textDim,fontWeight:600,marginTop:3,lineHeight:1.35}}>{sub}</div>
+          <div style={{fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:3,lineHeight:1.35}}>{sub}</div>
         </div>
       </div>
       {/* Trait de séparation */}
@@ -5076,15 +5581,10 @@ function CubeCard({ img, art, logo, faceId, emoji, title, sub, color, cta, onCli
         transform:p?"translateY(3px) scale(.985)":"none",transition:"transform .12s"}}>
       <img src={img} alt="" draggable={false} style={{width:"100%",display:"block",
         filter:"drop-shadow(0 8px 14px rgba(0,0,0,.5))"}}/>
-      <div style={{fontSize:11.5,fontWeight:600,color:"#ffffffdd",lineHeight:1.3,textAlign:"center",minHeight:31,
+      <div style={{fontSize:13,fontWeight:600,color:"#ffffff",lineHeight:1.3,textAlign:"center",minHeight:34,
         whiteSpace:"pre-line",margin:"6px 4px 8px"}}>{sub}</div>
-      <div style={{width:"88%",marginTop:"auto",marginBottom:11,borderRadius:999,padding:"9px 4px",display:"flex",alignItems:"center",justifyContent:"center",gap:5,
-        background:`linear-gradient(180deg,${shade(color,45)},${color})`,
-        boxShadow:`0 4px 0 ${shade(color,-60)}, 0 0 14px ${glow||color}66`}}>
-        <span style={{fontWeight:800,fontSize:12.5,letterSpacing:.6,color:btnText||"#fff",
-          textShadow:btnText?"none":"0 1px 2px rgba(0,0,0,.45)"}}>{cta}</span>
-        <span style={{fontSize:13,color:btnText||"#fff",fontWeight:800}}>›</span>
-      </div>
+      <div style={{marginTop:"auto",marginBottom:10,borderRadius:999,padding:"4px 12px",fontWeight:800,fontSize:13,letterSpacing:.5,
+        color:shade(color,50),border:`1.5px solid ${color}99`}}>{cta} ›</div>
     </button>
   );
   return (
@@ -5118,16 +5618,12 @@ function CubeCard({ img, art, logo, faceId, emoji, title, sub, color, cta, onCli
             {faceId&&<HomeMiniFace id={faceId} color={color} pressed={p}/>}
             </div>
           : <img src={img} alt="" draggable={false} style={{width:"100%",display:"block"}}/>}
-        <div style={{padding:"9px 7px 11px",display:"flex",flexDirection:"column",alignItems:"center",gap:9,flex:1,
+        <div style={{padding:"8px 7px 10px",display:"flex",flexDirection:"column",alignItems:"center",gap:7,flex:1,
           background:`linear-gradient(180deg,${color}66,${color}2e),${PAL.dark}`,
           borderTop:`1.5px solid ${color}aa`}}>
-          <div style={{fontSize:11.5,fontWeight:600,color:"#ffffffdd",lineHeight:1.3,textAlign:"center",minHeight:31,whiteSpace:"pre-line"}}>{sub}</div>
-          <div style={{width:"100%",marginTop:"auto",borderRadius:999,padding:"9px 4px",display:"flex",alignItems:"center",justifyContent:"center",gap:5,
-            background:`linear-gradient(180deg,${shade(color,45)},${color})`,
-            boxShadow:`0 4px 0 ${shade(color,-60)}`}}>
-            <span style={{fontWeight:800,fontSize:12.5,letterSpacing:.6,color:btnText||"#fff",textShadow:btnText?"none":"0 1px 2px rgba(0,0,0,.45)"}}>{cta}</span>
-            <span style={{fontSize:13,color:btnText||"#fff",fontWeight:800}}>›</span>
-          </div>
+          <div style={{fontSize:13,fontWeight:600,color:"#ffffff",lineHeight:1.3,textAlign:"center",minHeight:34,whiteSpace:"pre-line"}}>{sub}</div>
+          <div style={{marginTop:"auto",borderRadius:999,padding:"4px 12px",fontWeight:800,fontSize:13,letterSpacing:.5,
+            color:shade(color,60),border:`1.5px solid ${color}aa`,background:"rgba(0,0,0,.25)"}}>{cta} ›</div>
         </div>
       </div>
     </button>
@@ -5154,7 +5650,7 @@ function DiscoverTile({ thumb, emoji, title, sub, color, onClick }){
                 boxShadow:`0 0 0 2px ${color}88`}}/>}
         <div style={{textAlign:"left",flex:1,minWidth:0}}>
           <div style={{fontSize:16,fontWeight:800,color,letterSpacing:.3,lineHeight:1.15}}>{title}</div>
-          <div style={{fontSize:12.5,fontWeight:600,color:"#ffffffc4",marginTop:5,lineHeight:1.35}}>{sub}</div>
+          <div style={{fontSize:12.5,fontWeight:600,color:"#ffffffe8",marginTop:5,lineHeight:1.35}}>{sub}</div>
         </div>
         <span style={{width:32,height:32,borderRadius:999,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",
           border:`2px solid ${color}`,color,fontSize:18,fontWeight:800,lineHeight:1,paddingBottom:2}}>›</span>
@@ -5213,6 +5709,31 @@ function InstallBanner({ t }){
   );
 }
 
+/* Choix de la langue : français, anglais, allemand */
+const LANGS = [["fr","🇫🇷","FR","Français"],["en","🇬🇧","EN","English"],["de","🇩🇪","DE","Deutsch"]];
+function LangPicker({ lang, setLang, big }){
+  const [open,setOpen] = useState(false);
+  const cur = LANGS.find(l=>l[0]===lang)||LANGS[0];
+  return (
+    <div style={{position:"relative",justifySelf:"start"}}>
+      <button onClick={()=>setOpen(o=>!o)} aria-haspopup="true" aria-expanded={open}
+        style={{display:"flex",alignItems:"center",gap:5,borderRadius:999,fontFamily:"inherit",padding:big?"9px 15px":"7px 12px",cursor:"pointer",
+          background:PAL.card,border:`2px solid ${PAL.gold}`,color:PAL.gold,fontWeight:700,fontSize:14,boxShadow:`0 3px 0 ${PAL.bg2}`}}>
+        <span>{cur[1]} {cur[2]}</span><span style={{fontSize:10}}>▾</span>
+      </button>
+      {open&&<>
+        <div onClick={()=>setOpen(false)} style={{position:"fixed",inset:0,zIndex:60}}/>
+        <div style={{position:"absolute",top:"calc(100% + 8px)",left:0,zIndex:61,minWidth:150,borderRadius:14,padding:6,background:PAL.card,
+          boxShadow:`0 0 0 2px ${PAL.gold}, 0 12px 28px rgba(0,0,0,.6)`}}>
+          {LANGS.map(l=><button key={l[0]} onClick={()=>{ setOpen(false); if(l[0]!==lang) setLang(l[0]); }}
+            style={{display:"flex",alignItems:"center",gap:10,width:"100%",border:"none",cursor:"pointer",fontFamily:"inherit",borderRadius:10,padding:"10px 12px",
+              background:l[0]===lang?`${PAL.gold}26`:"transparent",color:l[0]===lang?PAL.gold:PAL.text,fontWeight:700,fontSize:15,textAlign:"left"}}>
+            <span style={{fontSize:18}}>{l[1]}</span><span>{l[3]}</span>{l[0]===lang&&<span style={{marginLeft:"auto"}}>✓</span>}
+          </button>)}
+        </div></>}
+    </div>
+  );
+}
 function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, openProfiles }){
   const wide = useWide();
   const openUni = (id)=>{ setSkin(id); launch("univers"); };
@@ -5235,26 +5756,45 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
     { id:"drills",    thumb:HC_TH_DRILLS,    sub:t.hcDrillSub,     color:"#ff3fa0", onClick:()=>launch("drills") },
   ];
 
+  /* « Reprendre » : le dernier cube / contenu ouvert depuis l'accueil */
+  const all = [...cubes,...savoirs,...discover];
+  all.forEach(c=>{ const o=c.onClick; c.onClick=()=>{ try{ localStorage.setItem("rurucube_last_home",c.id); }catch(e){} o(); }; });
+  const lastId = (()=>{ try{ return localStorage.getItem("rurucube_last_home"); }catch(e){ return null; } })();
+  const last = all.find(c=>c.id===lastId);
+  const resumeCard = last ? (
+    <button onClick={last.onClick} style={{width:"100%",maxWidth:420,border:"none",padding:0,cursor:"pointer",background:"transparent",fontFamily:"inherit",marginTop:12}}>
+      <div style={{display:"flex",alignItems:"center",gap:12,borderRadius:18,padding:"10px 14px 10px 10px",textAlign:"left",
+        background:`linear-gradient(100deg,${last.color}55,${PAL.card} 70%)`,boxShadow:`0 0 0 2px ${last.color}, 0 8px 20px rgba(0,0,0,.45)`}}>
+        <div style={{width:74,height:56,flexShrink:0,borderRadius:12,overflow:"hidden",display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(0,0,0,.35)"}}>
+          <img src={HOME_LOGOS[last.id]||last.thumb||last.img} alt="" draggable={false} style={{width:"100%",height:"100%",objectFit:"contain"}}/>
+        </div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:shade(last.color,60)}}>▶ {t.hcResume}</div>
+          <div style={{fontSize:17,fontWeight:700,color:PAL.text,lineHeight:1.15,marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(t.hcNames||{})[last.id]||last.id}</div>
+          <div style={{fontSize:13,fontWeight:600,color:PAL.textDim,marginTop:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{(last.sub||"").replace(/\n/g," ")}</div>
+        </div>
+        <span style={{fontSize:26,fontWeight:800,color:shade(last.color,40),flexShrink:0}}>›</span>
+      </div>
+    </button>
+  ) : null;
+  /* téléphone : petit logo au centre, langue à gauche, joueur à droite */
   const rail = (
-    <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:"100%",
-      maxWidth:wide?250:420,flexShrink:0,position:wide?"sticky":"static",top:wide?28:undefined}}>
-      <img src={RURU_LOGO} alt="RUR'U' — Chaque geste compte"
-        style={{width:wide?"92%":"74%",maxWidth:290,animation:"floaty 6s ease-in-out infinite",filter:"drop-shadow(0 8px 22px rgba(0,0,0,.55))"}}/>
-      <button onClick={toggleLang}
-        style={{marginTop:12,display:"flex",alignItems:"center",gap:6,borderRadius:999,
-          padding:"9px 15px",cursor:"pointer",background:PAL.card,border:`2px solid ${PAL.gold}`,
-          color:PAL.gold,fontWeight:700,fontSize:14,boxShadow:`0 3px 0 ${PAL.bg2}`}}>
-        <span>{lang==="fr"?"🇬🇧 EN":"🇫🇷 FR"}</span><span style={{fontSize:13}}>›</span>
-      </button>
-      <button onClick={openProfiles}
-        style={{marginTop:10,display:"flex",alignItems:"center",gap:9,border:"none",cursor:"pointer",
-          borderRadius:999,padding:"9px 16px 9px 11px",background:PAL.card,
-          boxShadow:`0 3px 0 ${PAL.bg2}, 0 0 0 2px ${PAL.gold}`}}>
-        <span style={{fontSize:20,lineHeight:1}}>{profile.emoji}</span>
-        <span style={{fontWeight:800,fontSize:14,color:PAL.text}}>{profile.name}</span>
-        <span style={{fontSize:11,color:PAL.textDim,fontWeight:700}}>{t.changePlayer}</span>
-      </button>
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",width:"100%",maxWidth:420,flexShrink:0}}>
+      <div style={{width:"100%",display:"grid",gridTemplateColumns:"1fr auto 1fr",alignItems:"center",gap:8}}>
+        <LangPicker lang={lang} setLang={toggleLang}/>
+        <img src={RURU_LOGO} alt="RUR'U' — Chaque geste compte"
+          style={{width:150,display:"block",filter:"drop-shadow(0 6px 16px rgba(0,0,0,.55))"}}/>
+        <button onClick={openProfiles}
+          style={{justifySelf:"end",display:"flex",alignItems:"center",gap:6,border:"none",cursor:"pointer",fontFamily:"inherit",maxWidth:"100%",
+            borderRadius:999,padding:"7px 11px 7px 8px",background:PAL.card,
+            boxShadow:`0 3px 0 ${PAL.bg2}, 0 0 0 2px ${PAL.gold}`}}>
+          <span style={{fontSize:17,lineHeight:1}}>{profile.emoji}</span>
+          <span style={{fontWeight:800,fontSize:13,color:PAL.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{profile.name}</span>
+          <span style={{fontSize:12.5,color:PAL.textDim}}>▾</span>
+        </button>
+      </div>
       <InstallBanner t={t}/>
+      {resumeCard}
     </div>
   );
 
@@ -5279,25 +5819,20 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
           <span style={{fontSize:30,flexShrink:0}}>🛒</span>
           <div style={{flex:1,minWidth:0,textAlign:"left"}}>
             <div style={{fontWeight:700,fontSize:15,color:PAL.text,lineHeight:1.25}}>{t.shopCardTitle}</div>
-            <div style={{fontSize:11.5,color:PAL.textDim,fontWeight:500,marginTop:3,lineHeight:1.35}}>{t.hcShopText}</div>
+            <div style={{fontSize:12.5,color:PAL.textDim,fontWeight:500,marginTop:3,lineHeight:1.35}}>{t.hcShopText}</div>
           </div>
           <div style={{flexShrink:0,maxWidth:118,borderRadius:14,padding:"9px 10px",textAlign:"center",
             background:`linear-gradient(180deg,${shade(PAL.gold,40)},${PAL.gold})`,
             boxShadow:`0 4px 0 ${shade(PAL.gold,-70)}`}}>
-            <span style={{fontWeight:800,fontSize:11.5,color:"#3a2a00",lineHeight:1.25}}>{t.hcShopBtn}</span>
+            <span style={{fontWeight:800,fontSize:12.5,color:"#3a2a00",lineHeight:1.25}}>{t.hcShopBtn}</span>
           </div>
         </div>
       </a>
 
-      <button onClick={openHelp}
-        style={{marginTop:16,background:"transparent",border:"none",cursor:"pointer",
-          color:PAL.textDim,fontWeight:700,fontSize:13.5,textDecoration:"underline",textUnderlineOffset:4}}>
-        {t.howTo}
-      </button>
 
       <div style={{marginTop:16,display:"flex",alignItems:"center",gap:10,width:"100%"}}>
         <div style={{flex:1,height:1,background:`linear-gradient(90deg,transparent,${PAL.gold}44)`}}/>
-        <div style={{fontSize:11,letterSpacing:2.5,fontWeight:700,color:`${PAL.gold}cc`,whiteSpace:"nowrap"}}>{t.hcTagline}</div>
+        <div style={{fontSize:12.5,letterSpacing:2.5,fontWeight:700,color:`${PAL.gold}cc`,whiteSpace:"nowrap"}}>{t.hcTagline}</div>
         <div style={{flex:1,height:1,background:`linear-gradient(90deg,${PAL.gold}44,transparent)`}}/>
       </div>
   </>);
@@ -5315,11 +5850,7 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"26px 28px 48px",minHeight:"100vh",position:"relative",zIndex:1}}>
       {/* en-tête : logo au centre, langue et joueur de part et d'autre */}
       <div style={{width:"100%",maxWidth:1048,display:"flex",alignItems:"center",justifyContent:"space-between",gap:20}}>
-        <button onClick={toggleLang}
-          style={{display:"flex",alignItems:"center",gap:6,borderRadius:999,padding:"9px 15px",cursor:"pointer",background:PAL.card,
-            border:`2px solid ${PAL.gold}`,color:PAL.gold,fontWeight:700,fontSize:14,boxShadow:`0 3px 0 ${PAL.bg2}`}}>
-          <span>{lang==="fr"?"🇬🇧 EN":"🇫🇷 FR"}</span><span style={{fontSize:13}}>›</span>
-        </button>
+        <LangPicker lang={lang} setLang={toggleLang} big/>
         <img src={RURU_LOGO} alt="RUR'U' — Chaque geste compte"
           style={{width:270,animation:"floaty 6s ease-in-out infinite",filter:"drop-shadow(0 8px 22px rgba(0,0,0,.55))"}}/>
         <button onClick={openProfiles}
@@ -5327,10 +5858,11 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
             background:PAL.card,boxShadow:`0 3px 0 ${PAL.bg2}, 0 0 0 2px ${PAL.gold}`}}>
           <span style={{fontSize:20,lineHeight:1}}>{profile.emoji}</span>
           <span style={{fontWeight:800,fontSize:14,color:PAL.text}}>{profile.name}</span>
-          <span style={{fontSize:11,color:PAL.textDim,fontWeight:700}}>{t.changePlayer}</span>
+          <span style={{fontSize:12.5,color:PAL.textDim,fontWeight:700}}>{t.changePlayer}</span>
         </button>
       </div>
       <InstallBanner t={t}/>
+      {resumeCard}
       <div style={{width:"100%",maxWidth:1048,display:"flex",flexDirection:"column",alignItems:"center"}}>
         <HomeLabel>{t.hcChooseCube}</HomeLabel>
         {deskRow(cubes.map(cubeCard), 3)}
@@ -5434,7 +5966,7 @@ function WoodModeTile({ art, banner, title, sub, onClick, compact, badge }){
           display:"flex",flexDirection:"column",justifyContent:compact?"flex-start":"center"}}>
           <div style={{fontWeight:800,fontSize:compact?16:21,letterSpacing:.4,lineHeight:1.05,color:ink,
             textShadow:`0 1px 0 ${shade(banner,60)}99`}}>{title}</div>
-          <div style={{fontWeight:600,fontSize:compact?11:12.5,lineHeight:1.25,marginTop:4,color:`${ink}dd`}}>{sub}</div>
+          <div style={{fontWeight:600,fontSize:compact?12.5:13.5,lineHeight:1.25,marginTop:4,color:ink}}>{sub}</div>
           {badge&&!compact&&<UniBadge {...badge} inline/>}
         </div>
 
@@ -5451,7 +5983,7 @@ function WoodModeTile({ art, banner, title, sub, onClick, compact, badge }){
 /* Tuile de mode « Monstro » — visuel monstre + dégradé pastel + cadre marine */
 /* petite pastille en coin de tuile : record du joueur, ou « Nouveau » */
 function UniBadge({ text, gold, inline }){
-  return <span style={{...(inline?{alignSelf:"flex-start",marginTop:6,display:"inline-block"}:{position:"absolute",top:7,right:7,zIndex:2}),fontSize:10.5,fontWeight:800,borderRadius:999,padding:"3px 8px",
+  return <span style={{...(inline?{alignSelf:"flex-start",marginTop:6,display:"inline-block"}:{position:"absolute",top:7,right:7,zIndex:2}),fontSize:12,fontWeight:800,borderRadius:999,padding:"3px 8px",
     background:gold?"#ffd23f":"#ffffff",color:"#1a1228",boxShadow:"0 2px 6px rgba(0,0,0,.35)",whiteSpace:"nowrap"}}>{text}</span>;
 }
 function MonstroModeTile({ art, from, to, arrow, title, sub, onClick, compact, badge }){
@@ -5472,7 +6004,7 @@ function MonstroModeTile({ art, from, to, arrow, title, sub, onClick, compact, b
         <div style={{flex:1,minWidth:0,textAlign:"left",padding:compact?"9px 10px 11px":"12px 4px 12px 14px",
           display:"flex",flexDirection:"column",justifyContent:compact?"flex-start":"center"}}>
           <div style={{fontWeight:800,fontSize:compact?16:20,letterSpacing:.3,lineHeight:1.05,color:ink}}>{title}</div>
-          <div style={{fontWeight:600,fontSize:compact?11:12.5,lineHeight:1.25,marginTop:4,color:"#2a4570"}}>{sub}</div>
+          <div style={{fontWeight:600,fontSize:compact?12.5:13.5,lineHeight:1.25,marginTop:4,color:"#1d3558"}}>{sub}</div>
           {badge&&!compact&&<UniBadge {...badge} inline/>}
         </div>
 
@@ -5530,7 +6062,7 @@ function SudoModeTile({ art, glow, title, sub, onClick, compact, badge }){
           display:"flex",flexDirection:"column",justifyContent:compact?"flex-start":"center"}}>
           <div style={{fontWeight:800,fontSize:compact?16:20,letterSpacing:.4,lineHeight:1.05,color:glow,
             textShadow:`0 0 10px ${glow}99, 0 2px 3px rgba(0,0,0,.9)`}}>{title}</div>
-          <div style={{fontWeight:600,fontSize:compact?11:12.5,lineHeight:1.25,marginTop:5,color:"#ffffffcc"}}>{sub}</div>
+          <div style={{fontWeight:600,fontSize:compact?12.5:13.5,lineHeight:1.25,marginTop:5,color:"#ffffff"}}>{sub}</div>
           {badge&&!compact&&<UniBadge {...badge} inline/>}
         </div>
 
@@ -5600,7 +6132,7 @@ function ProgressScreen({ t, skin, onBack, launch }){
     <div style={{flex:1,minWidth:0,background:theme.card,borderRadius:16,padding:"12px 8px",textAlign:"center",
       boxShadow:`0 0 0 2px ${theme.ring2}`}}>
       <div style={{fontSize:19,fontWeight:800,color:accent||theme.ink,lineHeight:1.1}}>{value}</div>
-      <div style={{fontSize:10.5,fontWeight:600,color:theme.dim,marginTop:4}}>{label}</div>
+      <div style={{fontSize:12,fontWeight:600,color:theme.dim,marginTop:4}}>{label}</div>
     </div>
   );
 
@@ -5608,15 +6140,9 @@ function ProgressScreen({ t, skin, onBack, launch }){
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"18px 14px 44px",minHeight:"100vh",position:"relative",zIndex:1}}>
       <div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",background:theme.bg}}/>
 
-      <div style={{width:"100%",maxWidth:W,display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
-        <GhostBtn onClick={onBack} color={theme.ink} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)}
-          border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)}>{t.menu}</GhostBtn>
-        <div style={{flex:1,minWidth:0,textAlign:"right"}}>
-          <div style={{fontWeight:800,fontSize:19,color:theme.ink,lineHeight:1.15}}>{t.progressTitle}</div>
-          <div style={{fontSize:12.5,fontWeight:600,color:theme.dim,marginTop:3}}>{uniLabel} · {t.progressSub}</div>
-        </div>
-        <PlayerBadge tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} t={t}/>
-      </div>
+      <Header onBack={onBack} t={t} tone={paper?"paper":(wood?"wood":(neon?"neon":undefined))} color={theme.ink} bg={paper?"#ffffff":(wood?"#fbeed8":undefined)}
+        border={paper?"#2a4570":(wood?"#c69c6d":undefined)} shadow={paper?"#2a4570":(wood?"#8a6539":undefined)}
+        title={t.progressTitle} sub={uniLabel} maxWidth={W} mb={16}/>
 
       {/* Résumé */}
       {onglet==="moi"&&(
@@ -5697,7 +6223,7 @@ function ProgressScreen({ t, skin, onBack, launch }){
                     background:`${r.color}22`,boxShadow:`0 0 0 1.5px ${r.color}66`}}>{r.icon}</span>
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{fontWeight:800,fontSize:14.5,color:theme.ink,lineHeight:1.15}}>{r.label}</div>
-                    <div style={{fontSize:11,color:theme.dim,fontWeight:600,marginTop:2}}>
+                    <div style={{fontSize:12.5,color:theme.dim,fontWeight:600,marginTop:2}}>
                       {vide
                         ? t.progNever
                         : `${r.games} ${r.games>1?t.progPlays:t.progPlay}${r.wins!=null?` · ${r.wins} ${r.wins>1?t.progWins:t.progWin}`:""}`}
@@ -5705,13 +6231,13 @@ function ProgressScreen({ t, skin, onBack, launch }){
                   </div>
                   <div style={{textAlign:"right",flexShrink:0}}>
                     <div style={{fontSize:17,fontWeight:800,color:vide?theme.dim:r.color,lineHeight:1}}>{fmt(r.best)}</div>
-                    <div style={{fontSize:10,color:theme.dim,fontWeight:600,marginTop:3}}>{t.record}</div>
+                    <div style={{fontSize:12.5,color:theme.dim,fontWeight:600,marginTop:3}}>{t.record}</div>
                   </div>
                 </div>
 
                 {!vide&&(
                   <div style={{display:"flex",alignItems:"flex-end",gap:12,marginTop:11}}>
-                    <div style={{fontSize:11,color:theme.dim,fontWeight:600,flexShrink:0}}>
+                    <div style={{fontSize:12.5,color:theme.dim,fontWeight:600,flexShrink:0}}>
                       {t.progAvg} <b style={{color:theme.ink,fontSize:12.5}}>{fmt(r.avg)}</b>
                     </div>
                     <Sparkline sess={r.sess} color={r.color} dim={theme.ring2}/>
@@ -5724,7 +6250,7 @@ function ProgressScreen({ t, skin, onBack, launch }){
       </div>
       )}
 
-      <div style={{fontSize:11.5,color:theme.dim,fontWeight:600,marginTop:18,textAlign:"center",maxWidth:340,lineHeight:1.5}}>
+      <div style={{fontSize:12.5,color:theme.dim,fontWeight:600,marginTop:18,textAlign:"center",maxWidth:340,lineHeight:1.5}}>
         {onglet==="famille"?t.famFoot:t.progFoot}
       </div>
     </div>
@@ -5877,11 +6403,11 @@ function ClStats({ th, t, stats }){
       {items.map((s,i)=>(
         <div key={i} style={{background:th.carte,borderRadius:18,padding:"11px 6px 12px",
           display:"flex",alignItems:"center",justifyContent:"center",gap:7,boxShadow:th.carteOmbre}}>
-          <span style={{fontSize:24,lineHeight:1,flexShrink:0}}>{s.ico}</span>
+          <span style={{fontSize:24,lineHeight:1,flexShrink:0,color:th.statCols[i]}}>{s.ico}</span>
           <span style={{minWidth:0}}>
             <span style={{display:"block",fontWeight:800,fontSize:19,color:th.statCols[i],lineHeight:1.05,
               fontVariantNumeric:"tabular-nums"}}>{s.val}</span>
-            <span style={{display:"block",fontSize:11.5,fontWeight:700,color:th.ink2,marginTop:2}}>{s.lab}</span>
+            <span style={{display:"block",fontSize:12.5,fontWeight:700,color:th.ink2,marginTop:2}}>{s.lab}</span>
           </span>
         </div>
       ))}
@@ -5899,7 +6425,7 @@ function ClObjectifs({ th, t, stats }){
         <span style={{fontSize:22,lineHeight:1}}>🎖️</span>
         <span style={{fontWeight:800,fontSize:17,color:th.ink}}>{t.objectives.replace("🎖️ ","")}</span>
         <span style={{marginLeft:"auto",background:th.carte2,borderRadius:999,padding:"6px 12px",
-          fontSize:11,fontWeight:600,color:th.ink2}}>{t.objHint}</span>
+          fontSize:12.5,fontWeight:600,color:th.ink2}}>{t.objHint}</span>
       </div>
       <div style={{position:"relative",display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
         <div style={{position:"absolute",left:"12%",right:"12%",top:26,height:3,
@@ -5912,7 +6438,7 @@ function ClObjectifs({ th, t, stats }){
                 display:"flex",alignItems:"center",justifyContent:"center",fontSize:25,
                 background:ok?`linear-gradient(180deg,${th.objOn1},${th.objOn2})`:th.carte2,
                 boxShadow:ok?`0 0 0 3px ${th.objRing}, 0 3px 8px rgba(0,0,0,.2)`:`0 0 0 2px ${th.bord}`,
-                opacity:ok?1:.75}}>{OBJ_EMOJI[i]}</div>
+                opacity:ok?1:.75,color:th.ink}}>{OBJ_EMOJI[i]}</div>
               <div style={{fontSize:13,fontWeight:800,color:ok?th.ink:th.ink3,marginTop:8}}>{o}</div>
             </div>
           );
@@ -5946,7 +6472,7 @@ function ClChartPanel({ th, t, stats }){
           {best!=null&&(
             <div style={{position:"absolute",right:20,top:4,background:th.badge,borderRadius:14,
               padding:"8px 12px",textAlign:"center",boxShadow:`0 0 0 1.5px ${th.panelRing}`}}>
-              <div style={{fontSize:10.5,fontWeight:700,color:th.panelSub}}>{t.bestTime}</div>
+              <div style={{fontSize:12,fontWeight:700,color:th.panelSub}}>{t.bestTime}</div>
               <div style={{fontSize:19,fontWeight:800,color:th.chart,fontVariantNumeric:"tabular-nums"}}>{fmt(best)}</div>
             </div>
           )}
@@ -6141,7 +6667,7 @@ function ShareDaily({ t, th, skin, face, sprites, ms }){
 
       {pret&&<img src={pret.url} alt="" style={{width:120,borderRadius:12,boxShadow:th.carteOmbre}}/>}
 
-      <div style={{fontSize:11.5,fontWeight:600,color:th.ink3,textAlign:"center",lineHeight:1.5,maxWidth:320}}>
+      <div style={{fontSize:12.5,fontWeight:600,color:th.ink3,textAlign:"center",lineHeight:1.5,maxWidth:320}}>
         {etat==="telecharge" ? t.shareSaved : (etat==="copieImg" ? t.shareImgCopied : (etat==="copieTxt" ? t.shareTxtCopied : t.shareHint))}
       </div>
     </div>
@@ -6164,7 +6690,7 @@ function IllusionModeTile({ icon, color, title, sub, onClick, compact, badge }){
           style={{width:46,height:46,flexShrink:0,objectFit:"contain"}}/>
         <div style={{flex:1,minWidth:0,textAlign:"left"}}>
           <div style={{fontWeight:800,fontSize:compact?16:20,letterSpacing:.3,lineHeight:1.05,color:"#0d0d0d"}}>{title}</div>
-          <div style={{fontWeight:600,fontSize:compact?11:12.5,lineHeight:1.25,marginTop:4,color:"#5b6270"}}>{sub}</div>
+          <div style={{fontWeight:600,fontSize:compact?12.5:13.5,lineHeight:1.25,marginTop:4,color:"#5b6270"}}>{sub}</div>
           {badge&&!compact&&<UniBadge {...badge} inline/>}
         </div>
         {!compact&&<span style={{flexShrink:0,fontSize:26,fontWeight:800,color,lineHeight:1}}>›</span>}
@@ -6529,10 +7055,7 @@ function Cube3DScreen({ onBack, t, title, accent, faces, colors, tiles, uniform,
     <div style={{height:"100dvh",minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",padding:"16px 14px calc(14px + env(safe-area-inset-bottom))",
       boxSizing:"border-box",position:"relative",zIndex:1,overflow:"hidden",
       background:"radial-gradient(circle at 50% 42%, #2a2250 0%, #141026 55%, #0b0916 100%)"}}>
-      <div style={{width:"100%",maxWidth:560,display:"flex",alignItems:"center",gap:10}}>
-        <GhostBtn onClick={onBack} color={accent}>{t.menu}</GhostBtn>
-        <div style={{flex:1,textAlign:"right",fontWeight:800,fontSize:22,letterSpacing:1.5,color:accent,textShadow:`0 3px 0 ${PAL.bg2}`}}>{title}</div>
-      </div>
+      <Header onBack={onBack} t={t} color={accent} border={accent} title={title} maxWidth={560} mb={0}/>
 
       <div style={{width:"100%",maxWidth:560,display:"flex",gap:6,justifyContent:"center",flexWrap:"wrap",marginTop:12}}>
         {pill("⏱ "+(ms/1000).toFixed(2)+"s")}
@@ -6564,7 +7087,7 @@ function Cube3DScreen({ onBack, t, title, accent, faces, colors, tiles, uniform,
       {/* derniers coups joués */}
       <div style={{minHeight:22,maxWidth:"100%",display:"flex",gap:4,justifyContent:"center",flexWrap:"nowrap",overflow:"hidden",margin:"2px 0 6px"}}>
         {seq.length===0
-          ? <span style={{fontSize:11.5,color:PAL.textDim,fontWeight:600,textAlign:"center",lineHeight:1.4}}>{t.ch3Hint}</span>
+          ? <span style={{fontSize:12.5,color:PAL.textDim,fontWeight:600,textAlign:"center",lineHeight:1.4}}>{t.ch3Hint}</span>
           : seq.slice(-10).map((m,i,a)=>(
             <span key={seq.length-a.length+i} style={{fontFamily:"ui-monospace,Menlo,monospace",fontWeight:800,fontSize:13,padding:"3px 6px",borderRadius:7,
               background:i===a.length-1?accent:"#2a2343",color:i===a.length-1?"#1a1228":PAL.text,opacity:.35+.65*(i+1)/a.length}}>{m}</span>))}
@@ -6712,6 +7235,276 @@ function ChronoRevScreen({ onBack, t, skin }){
 }
 
 /* ═══ ÉCRAN UNIVERS — un cube, ses modes, bascule rapide ════════ */
+/* ═══ NOTICE DE CHAQUE CUBE : le but du jeu (résoudre le cube en entier), la méthode, les jeux ═══ */
+const NOTICE_UI = {
+  fr:{ btn:"Notice du cube", btnSub:"Le but du jeu, la méthode et les jeux", title:"Notice", goal:"Le but du jeu", concept:"Le concept",
+    how:"Comment y arriver", games:"Les jeux RUR'U'", gamesSub:"Pour t'entraîner et t'amuser en chemin. Touche un jeu pour le lancer.",
+    gamesSubDisc:"Pour aller plus loin avec ton cube.", faces:"Les faces opposées", tip:"Attention aux centres", pre:"À savoir avant de commencer",
+    s1:"Apprends la méthode", s1t:"Le tutoriel en 8 étapes, animé en 3D, coup par coup.", s1tPre:"Sur un cube Classique d'abord : le tutoriel en 8 étapes, animé en 3D.", s1b:"Ouvrir le tutoriel",
+    s2:"Entraîne-toi", s2t:"Travaille une étape à la fois, puis enchaîne tout en 60 secondes.", s2b:"S'entraîner",
+    s3:"Bloqué ?", s3t:"Le solveur te donne la solution de ton cube, coup par coup.", s3b:"Ouvrir le solveur" },
+  en:{ btn:"Cube guide", btnSub:"The goal, the method and the games", title:"Guide", goal:"The goal", concept:"The idea",
+    how:"How to get there", games:"RUR'U' games", gamesSub:"To practise and have fun along the way. Tap a game to start it.",
+    gamesSubDisc:"To go further with your cube.", faces:"Opposite faces", tip:"Watch the centres", pre:"Before you start",
+    s1:"Learn the method", s1t:"The 8-step tutorial, animated in 3D, move by move.", s1tPre:"On a Classic cube first: the 8-step tutorial, animated in 3D.", s1b:"Open the tutorial",
+    s2:"Practise", s2t:"Work on one stage at a time, then chain them all in 60 seconds.", s2b:"Practise",
+    s3:"Stuck?", s3t:"The solver gives you your cube's solution, move by move.", s3b:"Open the solver" },
+  de:{ btn:"Würfel-Anleitung", btnSub:"Das Spielziel, die Methode und die Spiele", title:"Anleitung", goal:"Das Spielziel", concept:"Die Idee",
+    how:"So schaffst du es", games:"Die RUR'U'-Spiele", gamesSub:"Zum Üben und Spaß haben unterwegs. Tippe auf ein Spiel, um es zu starten.",
+    gamesSubDisc:"Um mit deinem Würfel weiterzugehen.", faces:"Gegenüberliegende Seiten", tip:"Achte auf die Mittelsteine", pre:"Bevor du anfängst",
+    s1:"Lerne die Methode", s1t:"Das Tutorial in 8 Schritten, in 3D animiert, Zug für Zug.", s1tPre:"Zuerst mit einem Klassik-Würfel: das Tutorial in 8 Schritten, in 3D animiert.", s1b:"Tutorial öffnen",
+    s2:"Trainiere", s2t:"Übe eine Etappe nach der anderen und verbinde dann alles in 60 Sekunden.", s2b:"Trainieren",
+    s3:"Kommst du nicht weiter?", s3t:"Der Löser zeigt dir die Lösung deines Würfels, Zug für Zug.", s3b:"Löser öffnen" },
+};
+const NOTICE_MODES = {
+  daily:    {ic:"🗓️", fr:["Défi du jour","La même face pour tous, un seul essai par jour."], en:["Daily challenge","The same face for everyone, one try a day."], de:["Tages-Challenge","Gleiche Seite für alle, ein Versuch pro Tag."]},
+  face:     {ic:"🎯", fr:["Solo","Reproduis la face affichée le plus vite possible."], en:["Solo","Copy the face shown as fast as you can."], de:["Solo","Bilde die gezeigte Seite so schnell wie möglich nach."]},
+  reverse:  {ic:"⏳", fr:["Reverse","Finis la face avant la fin du compte à rebours."], en:["Reverse","Finish the face before the countdown ends."], de:["Reverse","Werde mit der Seite fertig, bevor der Countdown abläuft."]},
+  blind:    {ic:"🙈", fr:["Blind","Mémorise la face, puis refais-la de mémoire."], en:["Blind","Memorise the face, then make it from memory."], de:["Blind","Merk dir die Seite und bau sie aus dem Gedächtnis nach."]},
+  motifs:   {ic:"🔤", fr:["Motifs","Dessine lettres et formes en deux couleurs."], en:["Patterns","Draw letters and shapes in two colours."], de:["Muster","Zeichne Buchstaben und Formen in zwei Farben."]},
+  chrono:   {ic:"⏱️", fr:["Chrono Cube","Chronomètre ta résolution complète."], en:["Cube timer","Time your full solve."], de:["Würfel-Timer","Miss die Zeit für deine Komplettlösung."]},
+  chronorev:{ic:"⏳", fr:["Reverse Chrono","Résous tout le cube avant la fin du temps."], en:["Reverse timer","Solve the whole cube before time runs out."], de:["Reverse-Timer","Löse den ganzen Würfel, bevor die Zeit abläuft."]},
+  duel:     {ic:"⚔️", fr:["Duel","À deux, 5 manches, sur un seul téléphone."], en:["Duel","Two players, 5 rounds, one phone."], de:["Duell","Zu zweit, 5 Runden, auf einem Handy."]},
+  duelsolve:{ic:"🏆", fr:["Duel résolution","Le premier qui résout tout son cube gagne."], en:["Solve duel","First to solve the whole cube wins."], de:["Löse-Duell","Wer zuerst den ganzen Würfel löst, gewinnt."]},
+  cube3d:   {ic:"👆", fr:["Cube 3D","Un cube virtuel à résoudre au doigt."], en:["3D cube","A virtual cube to solve with your finger."], de:["3D-Würfel","Ein virtueller Würfel, mit dem Finger zu lösen."]},
+  symbols:  {ic:"📖", fr:["Les 48 symboles","Touche un symbole pour savoir ce qu'il veut dire."], en:["The 48 symbols","Tap a symbol to learn what it means."], de:["Die 48 Symbole","Tippe auf ein Symbol, um zu erfahren, was es bedeutet."]},
+  quiz:     {ic:"⭐", fr:["Quiz","4 questions par face, une étoile à gagner."], en:["Quiz","4 questions per face, a star to win."], de:["Quiz","4 Fragen pro Seite, ein Stern zu gewinnen."]},
+};
+const NOTICE = {
+  monstro:{ color:"#2fd46b", logo:LG_MONSTRO, img:HC_MONSTRO, solver:true,
+    modes:["chrono","duelsolve","cube3d","daily","face","reverse","blind","motifs","duel"],
+    fr:{ lvl:"Débutant et confirmé", tag:"54 monstres, 6 couleurs, 1 cube à résoudre.",
+      concept:"Un vrai cube 3×3 où chaque case est un monstre rigolo. Il se tourne comme un Rubik's Cube : chaque mouvement mélange les monstres.",
+      goal:"Résoudre complètement le cube : chaque face retrouve une seule couleur, avec tous ses monstres réunis.",
+      tip:"Chaque monstre du centre doit être bien droit. Une face n'est finie que si ses 9 monstres sont à l'endroit." },
+    en:{ lvl:"Beginner & intermediate", tag:"54 monsters, 6 colours, 1 cube to solve.",
+      concept:"A real 3×3 cube where every square is a funny monster. It turns like a Rubik's Cube: every move mixes up the monsters.",
+      goal:"Solve the whole cube: every face gets back to a single colour, with all its monsters together.",
+      tip:"Every centre monster must be upright. A face is only finished when its 9 monsters are the right way up." },
+    de:{ lvl:"Anfänger und Fortgeschrittene",
+      tag:"54 Monster, 6 Farben, 1 Würfel zum Lösen.",
+      concept:"Ein echter 3×3-Würfel, bei dem jedes Feld ein lustiges Monster ist. Er dreht sich wie ein Zauberwürfel: Jeder Zug mischt die Monster.",
+      goal:"Den Würfel komplett lösen: Jede Seite hat wieder nur eine Farbe, mit all ihren Monstern zusammen.",
+      tip:"Jedes Monster in der Mitte muss aufrecht stehen. Eine Seite ist erst fertig, wenn ihre 9 Monster richtig herum sind." } },
+  classic:{ color:"#c69c6d", logo:LG_CLASSIC, img:HC_CLASSIC, solver:true,
+    modes:["chrono","duelsolve","cube3d","daily","face","reverse","blind","motifs","duel"],
+    fr:{ lvl:"Débutant et expert", tag:"Le 3×3 pour aller toujours plus vite.",
+      concept:"Le cube 3×3 aux six couleurs, réglé pour tourner vite et sans accroc. Idéal pour apprendre, s'entraîner et battre ses records.",
+      goal:"Résoudre complètement le cube : remettre chaque face d'une seule couleur. Puis le refaire, de plus en plus vite." },
+    en:{ lvl:"Beginner & expert", tag:"The 3×3 built for speed.",
+      concept:"The six-colour 3×3, tuned to turn fast and smoothly. Perfect to learn, practise and beat your records.",
+      goal:"Solve the whole cube: bring every face back to a single colour. Then do it again, faster and faster." },
+    de:{ lvl:"Anfänger und Experten",
+      tag:"Der 3×3 für immer mehr Tempo.",
+      concept:"Der 3×3-Würfel mit sechs Farben, eingestellt für schnelles, ruckelfreies Drehen. Ideal zum Lernen, Üben und Rekorde brechen.",
+      goal:"Den Würfel komplett lösen: Jede Seite wieder in einer einzigen Farbe. Dann nochmal, immer schneller." } },
+  sudoku:{ color:"#38b6ff", logo:LG_SUDOKU, img:HC_SUDOKU, solver:true,
+    modes:["chrono","duelsolve","cube3d","daily","face","reverse","blind","motifs","duel"],
+    fr:{ lvl:"Débutant", tag:"Des chiffres, des couleurs, de la logique.",
+      concept:"Un cube 3×3 où chaque case porte un chiffre de 1 à 9. Les couleurs ne suffisent plus : il faut aussi lire les chiffres.",
+      goal:"Résoudre complètement le cube : chaque face d'une seule couleur, avec ses chiffres de 1 à 9.",
+      tip:"Le chiffre du centre doit être à l'endroit, comme les 8 autres. Une face n'est finie que si tous ses chiffres sont droits." },
+    en:{ lvl:"Beginner", tag:"Numbers, colours and logic.",
+      concept:"A 3×3 cube where every square carries a number from 1 to 9. Colours are not enough: you also have to read the numbers.",
+      goal:"Solve the whole cube: every face a single colour, with its numbers 1 to 9.",
+      tip:"The centre number must be upright, like the other 8. A face is only finished when all its numbers are the right way up." },
+    de:{ lvl:"Anfänger",
+      tag:"Ziffern, Farben und Logik.",
+      concept:"Ein 3×3-Würfel, bei dem jedes Feld eine Ziffer von 1 bis 9 trägt. Die Farben reichen nicht mehr: Du musst auch die Ziffern lesen.",
+      goal:"Den Würfel komplett lösen: Jede Seite in einer einzigen Farbe, mit ihren Ziffern von 1 bis 9.",
+      tip:"Die Ziffer in der Mitte muss aufrecht stehen, wie die 8 anderen. Eine Seite ist erst fertig, wenn alle ihre Ziffern richtig herum sind." } },
+  illusion:{ color:"#8b5cf6", logo:LG_ILLUSION, img:HC_ILLUSION, solver:true,
+    modes:["chrono","duelsolve","cube3d","daily","face","reverse","blind","motifs","duel"],
+    fr:{ lvl:"Débutant", tag:"Des motifs qui trompent l'œil.",
+      concept:"Chaque case porte un motif géométrique qui joue avec ton regard. Un cube de collection, aussi beau à regarder qu'à faire tourner.",
+      goal:"Résoudre complètement le cube : chaque face retrouve une seule couleur. Attention, les motifs jouent des tours à ton œil !" },
+    en:{ lvl:"Beginner", tag:"Patterns that fool the eye.",
+      concept:"Every square carries a geometric pattern that plays with your eyes. A collector's cube, as nice to look at as it is to turn.",
+      goal:"Solve the whole cube: every face gets back to a single colour. Careful, the patterns play tricks on your eyes!" },
+    de:{ lvl:"Anfänger",
+      tag:"Muster, die das Auge täuschen.",
+      concept:"Jedes Feld trägt ein geometrisches Muster, das mit deinem Blick spielt. Ein Sammlerwürfel, so schön zum Anschauen wie zum Drehen.",
+      goal:"Den Würfel komplett lösen: Jede Seite hat wieder nur eine Farbe. Vorsicht, die Muster spielen deinem Auge Streiche!" } },
+  chesscube:{ color:"#ffcc33", logo:LG_CHESSCUBE, img:HC_CHESS3D, solver:false,
+    modes:["chrono","chronorev","duelsolve","chess3d"],
+    fr:{ lvl:"Confirmé", tag:"Une pièce d'échecs géante sur chaque face.",
+      concept:"Chaque face cache une grande pièce d'échecs, découpée en 9 morceaux. Dès que tu tournes le cube, les pièces se mélangent comme un puzzle.",
+      goal:"Résoudre complètement le cube : reconstituer les 6 pièces d'échecs, entières et bien droites.",
+      tip:"Le centre de chaque face doit être bien droit : une pièce couchée n'est pas terminée.",
+      pre:"Avant le Chess Cube, il faut savoir résoudre un cube Classique. Apprends la méthode avec lui, puis applique-la ici." },
+    en:{ lvl:"Intermediate", tag:"A giant chess piece on every face.",
+      concept:"Every face hides a big chess piece cut into 9 parts. As soon as you turn the cube, the pieces mix up like a puzzle.",
+      goal:"Solve the whole cube: rebuild the 6 chess pieces, complete and upright.",
+      tip:"The centre of every face must be upright: a piece lying on its side is not finished.",
+      pre:"Before the Chess Cube, you need to know how to solve a Classic cube. Learn the method with it, then apply it here." },
+    de:{ lvl:"Fortgeschritten",
+      tag:"Eine riesige Schachfigur auf jeder Seite.",
+      concept:"Jede Seite verbirgt eine große Schachfigur, in 9 Teile zerschnitten. Sobald du den Würfel drehst, mischen sich die Figuren wie ein Puzzle.",
+      goal:"Den Würfel komplett lösen: die 6 Schachfiguren wieder zusammensetzen, vollständig und aufrecht.",
+      tip:"Die Mitte jeder Seite muss aufrecht stehen: Eine liegende Figur ist nicht fertig.",
+      pre:"Vor dem Chess Cube musst du einen Klassik-Würfel lösen können. Lerne die Methode mit ihm und wende sie dann hier an." } },
+  sudomono:{ color:"#ff3b4e", logo:LG_SUDOMONO, img:HC_SUDOMONO, solver:false,
+    modes:["chrono","chronorev","duelsolve","sudo3d"],
+    fr:{ lvl:"Expert", tag:"Le même motif sur les 6 faces.",
+      concept:"Les 6 faces portent le même motif, avec les chiffres de 1 à 9. Les couleurs ne t'aident plus : seuls les chiffres te guident.",
+      goal:"Résoudre complètement le cube : remettre les chiffres de 1 à 9 à leur place sur les 6 faces, bien droits.",
+      tip:"Le chiffre du centre doit être droit, comme les autres. Lis chaque chiffre dans le bon sens : à l'envers, un 6 ressemble à un 9.",
+      pre:"C'est le défi expert de la collection : avant de t'y attaquer, il faut savoir résoudre un cube Classique." },
+    en:{ lvl:"Expert", tag:"The same pattern on all 6 faces.",
+      concept:"All 6 faces carry the same pattern, with the numbers 1 to 9. Colours no longer help: only the numbers guide you.",
+      goal:"Solve the whole cube: put the numbers 1 to 9 back in place on all 6 faces, the right way up.",
+      tip:"The centre number must be upright, like the others. Read every number the right way up: upside down, a 6 looks like a 9.",
+      pre:"This is the expert challenge of the collection: before taking it on, you need to know how to solve a Classic cube." },
+    de:{ lvl:"Experte",
+      tag:"Das gleiche Muster auf allen 6 Seiten.",
+      concept:"Alle 6 Seiten tragen das gleiche Muster, mit den Ziffern 1 bis 9. Die Farben helfen dir nicht mehr: Nur die Ziffern führen dich.",
+      goal:"Den Würfel komplett lösen: die Ziffern 1 bis 9 auf allen 6 Seiten wieder an ihren Platz bringen, aufrecht.",
+      tip:"Die Ziffer in der Mitte muss aufrecht stehen, wie die anderen. Lies jede Ziffer richtig herum: Auf dem Kopf sieht eine 6 aus wie eine 9.",
+      pre:"Das ist die Experten-Herausforderung der Kollektion: Bevor du sie angehst, musst du einen Klassik-Würfel lösen können." } },
+  savants:{ color:"#a066ff", logo:LG_SAVANTS, img:HC_SAVANTS, solver:false, disc:true,
+    modes:["symbols","quiz","kchrono","k3d"],
+    fr:{ lvl:"Débutant", tag:"6 génies, 48 symboles à découvrir.",
+      concept:"Chaque face est consacrée à un grand savant : son portrait au centre, entouré de 8 symboles de ses découvertes.",
+      goal:"Résoudre complètement le cube : réunir chaque savant avec ses 8 symboles. Puis découvrir ce que chaque symbole raconte.",
+      tip:"Le portrait du savant doit être bien droit. Une face n'est finie que si le portrait et ses 8 symboles sont à l'endroit.",
+      faces:[["Einstein","Curie"],["Darwin","Newton"],["Tesla","Galilée"]] },
+    en:{ lvl:"Beginner", tag:"6 geniuses, 48 symbols to discover.",
+      concept:"Every face is dedicated to a great scientist: their portrait in the centre, surrounded by 8 symbols of their discoveries.",
+      goal:"Solve the whole cube: bring each scientist back together with their 8 symbols. Then discover what each symbol tells.",
+      tip:"The scientist's portrait must be upright. A face is only finished when the portrait and its 8 symbols are the right way up.",
+      faces:[["Einstein","Curie"],["Darwin","Newton"],["Tesla","Galileo"]] },
+    de:{ lvl:"Anfänger",
+      tag:"6 Genies, 48 Symbole zum Entdecken.",
+      concept:"Jede Seite ist einem großen Wissenschaftler gewidmet: sein Porträt in der Mitte, umgeben von 8 Symbolen seiner Entdeckungen.",
+      goal:"Den Würfel komplett lösen: jeden Wissenschaftler mit seinen 8 Symbolen vereinen. Dann entdecken, was jedes Symbol erzählt.",
+      tip:"Das Porträt des Wissenschaftlers muss aufrecht stehen. Eine Seite ist erst fertig, wenn das Porträt und seine 8 Symbole richtig herum sind.",
+      faces:[["Einstein", "Curie"], ["Darwin", "Newton"], ["Tesla", "Galilei"]] } },
+  civi:{ color:"#ff8a1a", logo:LG_CIVI, img:HC_CIVI, solver:false, disc:true,
+    modes:["symbols","quiz","kchrono","k3d"],
+    fr:{ lvl:"Débutant", tag:"6 civilisations, 48 symboles gravés.",
+      concept:"Chaque face raconte une civilisation : son emblème au centre, entouré de 8 symboles gravés dans la pierre.",
+      goal:"Résoudre complètement le cube : réunir chaque civilisation avec ses 8 symboles. Puis découvrir ce que chaque symbole signifie.",
+      tip:"L'emblème de la civilisation doit être bien droit. Une face n'est finie que si l'emblème et ses 8 symboles sont à l'endroit.",
+      faces:[["Maya","Rapa Nui"],["Mésopotamie","Rome"],["Égypte","Chine"]] },
+    en:{ lvl:"Beginner", tag:"6 civilisations, 48 carved symbols.",
+      concept:"Every face tells the story of a civilisation: its emblem in the centre, surrounded by 8 symbols carved in stone.",
+      goal:"Solve the whole cube: bring each civilisation back together with its 8 symbols. Then discover what each symbol means.",
+      tip:"The civilisation's emblem must be upright. A face is only finished when the emblem and its 8 symbols are the right way up.",
+      faces:[["Maya","Rapa Nui"],["Mesopotamia","Rome"],["Egypt","China"]] },
+    de:{ lvl:"Anfänger",
+      tag:"6 Zivilisationen, 48 gemeißelte Symbole.",
+      concept:"Jede Seite erzählt von einer Zivilisation: ihr Emblem in der Mitte, umgeben von 8 in Stein gemeißelten Symbolen.",
+      goal:"Den Würfel komplett lösen: jede Zivilisation mit ihren 8 Symbolen vereinen. Dann entdecken, was jedes Symbol bedeutet.",
+      tip:"Das Emblem der Zivilisation muss aufrecht stehen. Eine Seite ist erst fertig, wenn das Emblem und seine 8 Symbole richtig herum sind.",
+      faces:[["Maya", "Rapa Nui"], ["Mesopotamien", "Rom"], ["Ägypten", "China"]] } },
+};
+NOTICE_MODES.chess3d = NOTICE_MODES.cube3d; NOTICE_MODES.sudo3d = NOTICE_MODES.cube3d;
+NOTICE_MODES.kchrono = NOTICE_MODES.chrono; NOTICE_MODES.k3d = NOTICE_MODES.cube3d;
+
+/* bouton « Notice du cube », en tête des pages de cube */
+function NoticeBtn({ t, color, onClick, tone, maxWidth=420, mt=14 }){
+  const L = LANG_OF(t); const u = NOTICE_UI[L] || NOTICE_UI.en;
+  const light = tone==="paper"||tone==="wood"||tone==="mono-light";
+  const ink = tone==="paper"?"#132a4d":tone==="wood"?"#4a3418":"#ffffff";
+  const bg  = tone==="paper"?"#ffffff":tone==="wood"?"#fbeed8":tone==="neon"?"#161236":tone==="mono"?"#ffffff":PAL.card;
+  const ink2= tone==="mono"?"#0d0d0d":ink;
+  const ring= tone==="paper"?"#2a4570":tone==="wood"?"#c69c6d":tone==="mono"?"#ffffff":color;
+  const sh  = tone==="paper"?"#2a4570":tone==="wood"?"#8a6539":tone==="mono"?"#8a8a8f":PAL.bg2;
+  return (
+    <button onClick={onClick} style={{marginTop:mt,width:"100%",maxWidth,border:"none",cursor:"pointer",fontFamily:"inherit",borderRadius:18,padding:"12px 16px",
+      display:"flex",alignItems:"center",gap:12,textAlign:"left",background:bg,boxShadow:`0 4px 0 ${sh}, 0 0 0 2px ${ring}`,boxSizing:"border-box"}}>
+      <span style={{width:42,height:42,flexShrink:0,borderRadius:13,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,
+        background:color,color:"#ffffff",boxShadow:`0 3px 0 ${shade(color,-45)}`}}>📖</span>
+      <span style={{flex:1,minWidth:0}}>
+        <span style={{display:"block",fontWeight:800,fontSize:16,color:ink2}}>{u.btn}</span>
+        <span style={{display:"block",fontSize:13,fontWeight:600,color:ink2,opacity:.8,marginTop:2}}>{u.btnSub}</span>
+      </span>
+      <span style={{fontSize:20,color:ink2}}>→</span>
+    </button>
+  );
+}
+
+function NoticeScreen({ t, kind, onBack, onMode, onTuto, onDrills, onSolver }){
+  const L = LANG_OF(t); const u = NOTICE_UI[L] || NOTICE_UI.en;
+  const N = NOTICE[kind] || NOTICE.classic; const d = N[L] || N.en; const c = N.color;
+  const W = 440;
+  const sec = (txt)=><div style={{width:"100%",maxWidth:W,fontSize:13,fontWeight:800,letterSpacing:1.6,color:shade(c,40),margin:"22px 0 10px",textTransform:"uppercase"}}>{txt}</div>;
+  const card = {width:"100%",maxWidth:W,boxSizing:"border-box",background:PAL.card,borderRadius:18,padding:"14px 16px"};
+  const steps = [[u.s1,d.pre?u.s1tPre:u.s1t,u.s1b,onTuto,"🎓"],[u.s2,u.s2t,u.s2b,onDrills,"📈"]].concat(N.solver?[[u.s3,u.s3t,u.s3b,onSolver,"🔍"]]:[]);
+  return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 16px 60px",minHeight:"100vh",position:"relative",zIndex:1}}>
+      <Header onBack={onBack} t={t} color={c} border={c} maxWidth={W} title={u.title}/>
+      {/* présentation */}
+      <div style={{...card,display:"flex",gap:14,alignItems:"center",boxShadow:`0 0 0 2px ${c}`}}>
+        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:9}}>
+          <img src={N.logo} alt="" draggable={false} style={{width:"100%",maxWidth:320,height:"auto",display:"block",margin:"0 auto"}}/>
+          <div style={{fontSize:15,fontWeight:700,color:PAL.text,lineHeight:1.3,textAlign:"center"}}>{d.tag}</div>
+          <span style={{alignSelf:"center",fontSize:12.5,fontWeight:800,borderRadius:999,padding:"4px 11px",background:c,color:"#17171d"}}>{d.lvl}</span>
+        </div>
+      </div>
+      {/* le but du jeu, en premier */}
+      {sec(u.goal)}
+      <div style={{...card,background:`linear-gradient(135deg,${shade(c,-55)},${PAL.card})`,boxShadow:`0 0 0 2px ${c}`,display:"flex",gap:12,alignItems:"flex-start"}}>
+        <span style={{fontSize:26,color:c,flexShrink:0,lineHeight:1}}>🏆</span>
+        <div style={{fontSize:16,fontWeight:700,color:"#ffffff",lineHeight:1.45}}>{d.goal}</div>
+      </div>
+      {d.pre&&<div style={{...card,marginTop:10,display:"flex",gap:12,alignItems:"flex-start",background:"#2a1d0a",boxShadow:`0 0 0 1.5px ${PAL.gold}`}}>
+        <span style={{fontSize:22,color:PAL.gold,flexShrink:0,lineHeight:1}}>⚠️</span>
+        <div><div style={{fontSize:14,fontWeight:800,color:PAL.gold}}>{u.pre}</div>
+          <div style={{fontSize:14,color:"#ffffff",lineHeight:1.5,marginTop:3}}>{d.pre}</div></div>
+      </div>}
+      {sec(u.concept)}
+      <div style={{...card,fontSize:14.5,fontWeight:500,color:PAL.text,lineHeight:1.55}}>{d.concept}</div>
+      {d.faces&&<>
+        {sec(u.faces)}
+        <div style={{width:"100%",maxWidth:W,display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>
+          {d.faces.map((p,i)=><div key={i} style={{background:PAL.card,borderRadius:12,padding:"10px 6px",textAlign:"center",boxShadow:`0 0 0 1.5px ${c}66`}}>
+            <div style={{fontSize:14,fontWeight:800,color:PAL.text}}>{p[0]}</div>
+            <div style={{fontSize:12.5,color:c,fontWeight:800,margin:"2px 0"}}>↕</div>
+            <div style={{fontSize:14,fontWeight:800,color:PAL.text}}>{p[1]}</div></div>)}
+        </div></>}
+      {d.tip&&<>
+        {sec(u.tip)}
+        <div style={{...card,display:"flex",gap:12,alignItems:"flex-start",boxShadow:`0 0 0 1.5px ${c}88`}}>
+          <span style={{fontSize:22,color:c,flexShrink:0,lineHeight:1}}>💡</span>
+          <div style={{fontSize:14.5,color:PAL.text,lineHeight:1.5}}>{d.tip}</div>
+        </div></>}
+      {/* la méthode */}
+      {sec(u.how)}
+      <div style={{width:"100%",maxWidth:W,display:"flex",flexDirection:"column",gap:10}}>
+        {steps.map(([h,txt,b,fn,ic],i)=>(
+          <div key={i} style={{...card,display:"flex",gap:12,alignItems:"center"}}>
+            <span style={{width:34,height:34,flexShrink:0,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",
+              background:c,color:"#17171d",fontWeight:800,fontSize:16}}>{i+1}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:15.5,fontWeight:800,color:PAL.text}}>{h}</div>
+              <div style={{fontSize:13.5,color:PAL.textDim,lineHeight:1.4,marginTop:2}}>{txt}</div>
+              <button onClick={fn} style={{marginTop:8,border:"none",cursor:"pointer",fontFamily:"inherit",borderRadius:999,padding:"7px 14px",
+                fontSize:13.5,fontWeight:800,background:"transparent",color:c,boxShadow:`0 0 0 1.5px ${c}`}}>{ic} {b} ›</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* les jeux */}
+      {sec(u.games)}
+      <div style={{width:"100%",maxWidth:W,fontSize:13.5,color:PAL.textDim,margin:"-4px 0 10px",lineHeight:1.4}}>{N.disc?u.gamesSubDisc:u.gamesSub}</div>
+      <div style={{width:"100%",maxWidth:W,display:"flex",flexDirection:"column",gap:8}}>
+        {N.modes.map(id=>{ const m=NOTICE_MODES[id]; const [nm,ds]=m[L]||m.en; const can = !!onMode && id!=="symbols" && id!=="quiz";
+          const inner = <>
+            <span style={{width:38,height:38,flexShrink:0,borderRadius:11,display:"flex",alignItems:"center",justifyContent:"center",fontSize:19,background:`${c}26`,color:c}}>{m.ic}</span>
+            <span style={{flex:1,minWidth:0,textAlign:"left"}}>
+              <span style={{display:"block",fontSize:15,fontWeight:800,color:PAL.text}}>{nm}</span>
+              <span style={{display:"block",fontSize:13,color:PAL.textDim,lineHeight:1.35,marginTop:1}}>{ds}</span>
+            </span>
+            {can&&<span style={{fontSize:18,color:c}}>›</span>}</>;
+          const st = {...card,padding:"10px 14px",display:"flex",gap:12,alignItems:"center",border:"none",fontFamily:"inherit"};
+          return can ? <button key={id} onClick={()=>onMode(id)} style={{...st,cursor:"pointer"}}>{inner}</button> : <div key={id} style={st}>{inner}</div>;
+        })}
+      </div>
+    </div>
+  );
+}
+
 function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
   const wide = useWide();
   const W = wide?760:380;
@@ -6780,20 +7573,9 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
       {mono&&<div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",
         background:"radial-gradient(circle at 50% -10%, #1c1c1e 0%, #0d0d0f 55%, #000000 100%)"}}/>}
       {paper ? (
-        <div style={{width:"100%",maxWidth:W,display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
-          <GhostBtn onClick={onBack} color="#132a4d" bg="#ffffff" border="#2a4570" shadow="#2a4570">{t.menu}</GhostBtn>
-          <span style={{marginLeft:"auto"}}><PlayerBadge tone="paper" t={t}/></span>
-          <button onClick={openHelp} aria-label={t.helpCardTitle} style={{width:38,height:38,flexShrink:0,borderRadius:12,border:"2px solid #2a4570",background:"#ffffff",
-            cursor:"pointer",fontSize:18,fontWeight:800,color:"#132a4d",boxShadow:"0 3px 0 #2a4570"}}>?</button>
-        </div>
+        <Header onBack={onBack} t={t} tone="paper" color="#132a4d" bg="#ffffff" border="#2a4570" shadow="#2a4570" maxWidth={W} mb={6}/>
       ) : (
-      <div style={{width:"100%",maxWidth:W,display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
-        <GhostBtn onClick={onBack} color={mono?"#0d0d0d":(wood?"#4a3418":c)} bg={mono?"#ffffff":(wood?"#fbeed8":undefined)} border={mono?"#ffffff":(wood?"#c69c6d":undefined)} shadow={mono?"#8a8a8f":(wood?"#8a6539":undefined)}>{t.menu}</GhostBtn>
-        <span style={{marginLeft:"auto"}}><PlayerBadge tone={wood?"wood":(neon?"neon":undefined)} t={t}/></span>
-        <button onClick={openHelp} aria-label={t.helpCardTitle} style={{width:38,height:38,flexShrink:0,borderRadius:12,cursor:"pointer",fontSize:18,fontWeight:800,
-          border:`2px solid ${mono?"#ffffff":(wood?"#c69c6d":(neon?c:PAL.gold))}`,background:mono?"#ffffff":(wood?"#fbeed8":(neon?"#161236":PAL.card)),
-          color:mono?"#0d0d0d":(wood?"#4a3418":(neon?c:PAL.gold))}}>?</button>
-      </div>
+      <Header onBack={onBack} t={t} tone={mono?"mono":(wood?"wood":(neon?"neon":undefined))} color={mono?"#0d0d0d":(wood?"#4a3418":c)} bg={mono?"#ffffff":(wood?"#fbeed8":undefined)} border={mono?"#ffffff":(wood?"#c69c6d":undefined)} shadow={mono?"#8a8a8f":(wood?"#8a6539":undefined)} maxWidth={W} mb={6}/>
       )}
 
       {/* Logo du cube courant */}
@@ -6815,7 +7597,7 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
               background:paper?"#ffffff":wood?"#fffaf0":mono?"#ffffff":neon?"#1c1745":PAL.card,
               boxShadow:paper?"0 0 0 2.5px #132a4d, 0 4px 0 #2a4570":wood?"0 0 0 2.5px #c69c6d, 0 4px 0 #8a6539":mono?"0 0 0 2.5px #ffffff":neon?`0 0 0 2px ${c}, 0 0 12px ${c}55`:`0 0 0 2px ${PAL.cardHi}`}}>
               <div style={{fontSize:17,fontWeight:800,color:paper?"#132a4d":wood?"#4a3418":mono?"#0d0d0d":PAL.text,lineHeight:1.1,fontVariantNumeric:"tabular-nums"}}>{ic} {v}</div>
-              <div style={{fontSize:10.5,fontWeight:700,marginTop:3,color:paper?"#4a6a96":wood?"#8a6539":mono?"#5b6270":PAL.textDim}}>{l}</div>
+              <div style={{fontSize:12,fontWeight:700,marginTop:3,color:paper?"#4a6a96":wood?"#8a6539":mono?"#5b6270":PAL.textDim}}>{l}</div>
             </div>))}
         </div>
         <div style={{fontSize:12,fontWeight:800,marginTop:8,textAlign:"right",color:paper?"#1d5fbf":wood?"#8a6539":mono?"#ffffff":neon?c:PAL.gold}}>📊 {t.uSeeProgress} ›</div>
@@ -6838,6 +7620,10 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
         })}
       </div>
 
+      {/* Notice du cube : en premier */}
+      <NoticeBtn t={t} color={c} onClick={()=>launch("notice")} maxWidth={W} mt={18}
+        tone={paper?"paper":(wood?"wood":(neon?"neon":(mono?"mono":undefined)))}/>
+
       {/* Défi du jour (pas pour le Sudocube Mono : il repose sur une face à reproduire) */}
       {!FULL_SOLVE.includes(skin)&&<button onClick={()=>launch("daily")} style={{marginTop:18,width:"100%",maxWidth:W,border:"none",cursor:"pointer",
         background:neon?`linear-gradient(135deg,${c},#120e30)`:(wood?`linear-gradient(135deg,#c69c6d,#8a6539)`:(paper?`linear-gradient(135deg,#3a5a8c,#132a4d)`:`linear-gradient(135deg,${PAL.purple},${shade(PAL.purple,-40)})`)),borderRadius:18,padding:"13px 16px",
@@ -6845,10 +7631,10 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
         <span style={{fontSize:24}}>{dailyDone!=null?"🔒":"🗓️"}</span>
         <div style={{textAlign:"left",flex:1}}>
           <div style={{fontWeight:700,fontSize:15,color:"#fff"}}>{t.daily}</div>
-          <div style={{fontSize:11,color:"#ffffffcc",fontWeight:600}}>
+          <div style={{fontSize:12.5,color:"#ffffffe8",fontWeight:600}}>
             {dailyDone!=null?`${t.dailyDone} ${fmt(dailyDone)} ✓`:t.dailyTodo}
           </div>
-          <div style={{display:"inline-block",marginTop:5,fontSize:10.5,fontWeight:800,borderRadius:999,padding:"3px 9px",
+          <div style={{display:"inline-block",marginTop:5,fontSize:12,fontWeight:800,borderRadius:999,padding:"3px 9px",
             background:dailyDone!=null?"#ffffff33":"#ffd23f",color:dailyDone!=null?"#ffffff":"#1a1228"}}>
             {dailyDone!=null ? "⏳ "+t.uNextDaily.replace("{h}",toMidnight.h).replace("{m}",toMidnight.m) : "⚡ "+t.uDailyTodo}</div>
         </div>
@@ -6900,7 +7686,7 @@ function ModeTile({ m, onClick, neon, wood, paper, mono, badge }){
         borderRadius:20,padding:"16px 18px",display:"flex",alignItems:"center",gap:14,textAlign:"left",position:"relative",boxSizing:"border-box",minWidth:0,
         boxShadow:press?`0 2px 0 ${mono?"#111111":wood?"#8a6539":(paper?"#2a4570":PAL.bg2)}, 0 0 0 ${paper?3:2}px ${ring}`:`0 6px 0 ${mono?"#111111":wood?"#8a6539":(paper?"#2a4570":PAL.bg2)}, 0 0 0 ${paper||mono?3:2}px ${ring}${neon?", 0 0 16px "+ring+"66":""}`,
         transform:press?"translateY(4px)":"none",transition:"all .1s"}}>
-      <div style={{width:54,height:54,borderRadius:16,background:`linear-gradient(180deg,${shade(m.color,30)},${m.color} 50%)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:27,flexShrink:0,boxShadow:`0 4px 0 ${shade(m.color,-40)}, inset 0 2px 3px rgba(255,255,255,.5)`,transform:press?"scale(.93)":"scale(1)",transition:"transform .1s"}}>{m.icon}</div>
+      <div style={{width:54,height:54,borderRadius:16,background:`linear-gradient(180deg,${shade(m.color,30)},${m.color} 50%)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:27,color:"#ffffff",flexShrink:0,boxShadow:`0 4px 0 ${shade(m.color,-40)}, inset 0 2px 3px rgba(255,255,255,.5)`,transform:press?"scale(.93)":"scale(1)",transition:"transform .1s"}}>{m.icon}</div>
       <div style={{flex:1,minWidth:0}}>
         <div style={{fontWeight:700,fontSize:19,lineHeight:1.1,color:mono?"#111111":wood?"#4a3418":(paper?"#132a4d":PAL.text),letterSpacing:.4,overflowWrap:"anywhere"}}>{m.title}</div>
         <div style={{fontSize:12,color:mono?"#555555":wood?"#8a6539":(paper?"#2a4570":PAL.textDim),fontWeight:500,marginTop:2}}>{m.sub}</div>
@@ -6928,7 +7714,7 @@ function KnowSolveModes({ t, W, onChrono, on3d }){
       <span style={{width:46,height:46,borderRadius:14,display:"flex",alignItems:"center",justifyContent:"center",fontSize:24,
         background:`linear-gradient(180deg,${shade(color,30)},${color} 55%)`,boxShadow:`0 3px 0 ${shade(color,-45)}`}}>{icon}</span>
       <span style={{fontWeight:800,fontSize:15.5,color:"#132a4d",letterSpacing:.3,lineHeight:1.1}}>{title}</span>
-      <span style={{fontWeight:600,fontSize:11.5,color:"#4a6a96",lineHeight:1.3}}>{sub}</span>
+      <span style={{fontWeight:600,fontSize:12.5,color:"#4a6a96",lineHeight:1.3}}>{sub}</span>
     </button>);
   return (
     <div style={{width:"100%",maxWidth:W,marginBottom:14}}>
@@ -6944,6 +7730,8 @@ function KnowSolveModes({ t, W, onChrono, on3d }){
 /* ═══ APP ═══════════════════════════════════════════════════════ */
 export default function App(){
   const [screen,setScreen] = useState(()=>{ if(!isOnboarded()) finishOnboarding("", ""); return "home"; });   // home | univers | challenge | duel | chrono …
+  navInit(setScreen);
+  const go = navGo;
   const [skin,setSkinRaw] = useState(()=>{
     const s = loadS().skin;
     return SKINS[s] ? s : "classic";   // ancien skin supprimé (ex. sudocouleur) -> repli
@@ -6954,11 +7742,14 @@ export default function App(){
   Object.assign(PAL, SPORT_SCREENS.includes(screen) ? THEMES.sport : THEMES.dark);
   const [showHelp,setShowHelp] = useState(false);
   const [showProfiles,setShowProfiles] = useState(false);
+  useBackLayer(showHelp, ()=>setShowHelp(false));
+  useBackLayer(showProfiles, ()=>setShowProfiles(false));
   const [profTick,setProfTick] = useState(0);
   const [drillIdx,setDrillIdx] = useState(0);
   const [tutoStart,setTutoStart] = useState(null);   /* étape du tutoriel à ouvrir directement (depuis l'Entraînement) */
-  const [kSkin,setKSkin] = useState("savants");   /* page Savoir d'où l'on vient (chrono / cube 3D) */
-  const t = TR[lang];
+  const [kSkin,setKSkin] = useState("savants");
+  const [noticeKind,setNoticeKind] = useState("classic");   /* page Savoir d'où l'on vient (chrono / cube 3D) */
+  const t = TR[lang] || TR.fr;
 
   useEffect(()=>{
     const l=document.createElement("link");
@@ -7008,51 +7799,54 @@ export default function App(){
   },[]);
 
   function setSkin(s){ setSkinRaw(s); const d=loadS(); d.skin=s; saveS(d); }
-  function toggleLang(){ const nl=lang==="fr"?"en":"fr"; setLang(nl); const d=loadS(); d.lang=nl; saveS(d); }
+  function toggleLang(nl){ if(!TR[nl]) nl = lang==="fr"?"en":"fr"; setLang(nl); const d=loadS(); d.lang=nl; saveS(d); }
   function onWelcomeFinish(name, emoji){
     finishOnboarding(name, emoji);
     setProfTick(x=>x+1);
-    setScreen("home");
+    go("home");
   }
-  const back = ()=>setScreen("home");
-  const toUnivers = ()=>setScreen("univers");
+  const back = ()=>go("home");
+  const toUnivers = ()=>go("univers");
 
   return (
     <div style={{minHeight:"100vh",background:PAL.bg,color:PAL.text,fontFamily:"'Fredoka',sans-serif",position:"relative"}}>
       <GlobalStyles/>
       <Bg light={SPORT_SCREENS.includes(screen)}/>
-      {showHelp&&<HowToPlay t={t} skin={skin} onClose={()=>setShowHelp(false)}/>}
       {showProfiles&&<ProfileModal t={t} onClose={()=>setShowProfiles(false)} onChange={()=>setProfTick(x=>x+1)}/>}
       <div key={profTick} style={{paddingBottom:NAV_SCREENS.includes(screen)?66:0}}>
-        {screen==="home"&&<HomeScreen t={t} setSkin={setSkin} launch={setScreen} openHelp={()=>setShowHelp(true)} lang={lang} toggleLang={toggleLang} profile={currentProfile()} openProfiles={()=>setShowProfiles(true)}/>}
-        {screen==="univers"&&<UniversScreen t={t} skin={skin} setSkin={setSkin} launch={setScreen} onBack={()=>setScreen("home")} openHelp={()=>setShowHelp(true)}/>}
+       <div key={screen} className="scr" style={{animation:`${NAVH.dir==="back"?"scrBack":"scrIn"} .26s ease-out`}}>
+        {screen==="home"&&<HomeScreen t={t} setSkin={setSkin} launch={go} openHelp={()=>setShowHelp(true)} lang={lang} toggleLang={toggleLang} profile={currentProfile()} openProfiles={()=>setShowProfiles(true)}/>}
+        {screen==="univers"&&<UniversScreen t={t} skin={skin} setSkin={setSkin} launch={id=>{ if(id==="notice") setNoticeKind(skin); go(id); }} onBack={()=>go("home")} openHelp={()=>setShowHelp(true)}/>}
+        {screen==="notice"&&<NoticeScreen t={t} kind={noticeKind} onBack={navBack} onTuto={()=>go("tuto")} onDrills={()=>go("drills")} onSolver={()=>go("solveur")}
+          onMode={id=>{ if(id==="kchrono"||id==="k3d"){ setKSkin(noticeKind); go(id); } else { setSkin(noticeKind); go(id); } }}/>}
         {screen==="face"&&<ChallengeScreen onBack={toUnivers} t={t} skin={skin} forceMode="normal"/>}
         {screen==="reverse"&&<ChallengeScreen onBack={toUnivers} t={t} skin={skin} forceMode="reverse"/>}
         {screen==="daily"&&<ChallengeScreen onBack={toUnivers} t={t} skin={skin} daily/>}
         {screen==="duel"&&<DuelScreen onBack={toUnivers} t={t} skin={skin}/>}
         {screen==="blind"&&<ChallengeScreen onBack={toUnivers} t={t} skin={skin} forceMode="blind"/>}
         {screen==="motifs"&&<ChallengeScreen onBack={toUnivers} t={t} skin={skin} forceMode="motifs"/>}
-        {screen==="civi"&&<CiviScreen onBack={()=>setScreen("home")} t={t} kids={kids} toggleKids={toggleKids}
-          onChrono={()=>{ setKSkin("civi"); setScreen("kchrono"); }} on3d={()=>{ setKSkin("civi"); setScreen("k3d"); }}/>}
+        {screen==="civi"&&<CiviScreen onBack={()=>go("home")} t={t} kids={kids} toggleKids={toggleKids} onNotice={()=>{ setNoticeKind("civi"); go("notice"); }}
+          onChrono={()=>{ setKSkin("civi"); go("kchrono"); }} on3d={()=>{ setKSkin("civi"); go("k3d"); }}/>}
         {screen==="chrono"&&<ChronoScreen onBack={FULL_SOLVE.includes(skin)?toUnivers:back} t={t} skin={skin}/>}
         {screen==="hchrono"&&<ChronoScreen onBack={back} t={t} skin={skin} pick/>}
-        {screen==="splitrace"&&<SplitRaceScreen onBack={back} t={t} onDrill={(i)=>{ setDrillIdx(i); setScreen("drill"); }}/>}
+        {screen==="splitrace"&&<SplitRaceScreen onBack={back} t={t} onDrill={(i)=>{ setDrillIdx(i); go("drill"); }}/>}
         {screen==="chess3d"&&<ChessCubeScreen onBack={toUnivers} t={t}/>}
         {screen==="cube3d"&&(skin==="classic" ? <ClassicCubeScreen onBack={toUnivers} t={t}/> : <TilesCubeScreen key={skin} onBack={toUnivers} t={t} id={skin}/>)}
         {screen==="chronorev"&&<ChronoRevScreen onBack={toUnivers} t={t} skin={skin}/>}
         {screen==="duelsolve"&&<DuelScreen onBack={toUnivers} t={t} skin={skin} full/>}
         {screen==="sudo3d"&&<SudoMonoCubeScreen onBack={toUnivers} t={t}/>}
-        {screen==="drills"&&<StageDrillPicker onBack={back} t={t} openDrill={(i)=>{ setDrillIdx(i); setScreen("drill"); }} openProgress={()=>setScreen("drillProgress")}
-          openTuto={(k)=>{ setTutoStart(k); setScreen("tuto"); }}/>}
-        {screen==="drillProgress"&&<DrillProgressScreen onBack={()=>setScreen("drills")} t={t}/>}
-        {screen==="drill"&&<StageDrillScreen onBack={()=>setScreen("drills")} t={t} targetIdx={drillIdx}/>}
-        {screen==="savants"&&<SavantsScreen onBack={back} t={t} kids={kids} toggleKids={toggleKids}
-          onChrono={()=>{ setKSkin("savants"); setScreen("kchrono"); }} on3d={()=>{ setKSkin("savants"); setScreen("k3d"); }}/>}
-        {screen==="kchrono"&&<ChronoScreen onBack={()=>setScreen(kSkin)} t={t} skin={kSkin}/>}
-        {screen==="k3d"&&<TilesCubeScreen onBack={()=>setScreen(kSkin)} t={t} id={kSkin}/>}
-        {screen==="tuto"&&<TutoScreen key={"tuto"+tutoStart} onBack={()=>{ const from=tutoStart; setTutoStart(null); if(from!=null) setScreen("drills"); else back(); }} t={t} onSolveur={()=>setScreen("solveur")} startStep={tutoStart}/>}
-        {screen==="solveur"&&<SolveurScreen onBack={()=>setScreen("home")} t={t}/>}
-        {screen==="progress"&&<ProgressScreen t={t} skin={skin} onBack={toUnivers} launch={setScreen}/>}
+        {screen==="drills"&&<StageDrillPicker onBack={back} t={t} openDrill={(i)=>{ setDrillIdx(i); go("drill"); }} openProgress={()=>go("drillProgress")}
+          openTuto={(k)=>{ setTutoStart(k); go("tuto"); }}/>}
+        {screen==="drillProgress"&&<DrillProgressScreen onBack={()=>go("drills")} t={t}/>}
+        {screen==="drill"&&<StageDrillScreen onBack={()=>go("drills")} t={t} targetIdx={drillIdx}/>}
+        {screen==="savants"&&<SavantsScreen onBack={back} t={t} kids={kids} toggleKids={toggleKids} onNotice={()=>{ setNoticeKind("savants"); go("notice"); }}
+          onChrono={()=>{ setKSkin("savants"); go("kchrono"); }} on3d={()=>{ setKSkin("savants"); go("k3d"); }}/>}
+        {screen==="kchrono"&&<ChronoScreen onBack={()=>go(kSkin)} t={t} skin={kSkin}/>}
+        {screen==="k3d"&&<TilesCubeScreen onBack={()=>go(kSkin)} t={t} id={kSkin}/>}
+        {screen==="tuto"&&<TutoScreen key={"tuto"+tutoStart} onBack={()=>{ const from=tutoStart; setTutoStart(null); if(from!=null) go("drills"); else back(); }} t={t} onSolveur={()=>go("solveur")} startStep={tutoStart}/>}
+        {screen==="solveur"&&<SolveurScreen onBack={()=>go("home")} t={t}/>}
+        {screen==="progress"&&<ProgressScreen t={t} skin={skin} onBack={navBack} launch={go}/>}
+       </div>
       </div>
 
       {/* Barre de navigation — uniquement sur les écrans principaux */}
@@ -7061,16 +7855,16 @@ export default function App(){
           background:PAL.card,boxShadow:`0 -4px 20px rgba(0,0,0,.4), 0 0 0 2px ${PAL.gold}`,
           paddingBottom:"env(safe-area-inset-bottom, 0px)"}}>
           {[
-            {id:"home",icon:"🏠",label:t.navHome,onClick:()=>setScreen("home")},
-            {id:"tuto",icon:"🎓",label:t.tuto,onClick:()=>setScreen("tuto")},
-            {id:"help",icon:"❓",label:t.navTuto,onClick:()=>setShowHelp(true)},
+            {id:"home",icon:"🏠",label:t.navHome,onClick:()=>go("home")},
+            {id:"tuto",icon:"🎓",label:t.tuto,onClick:()=>go("tuto")},
+            {id:"progress",icon:"📊",label:t.navProgress,onClick:()=>go("progress")},
           ].map(item=>{
             const active = screen===item.id;
             return (
               <button key={item.id} onClick={item.onClick} style={{flex:1,border:"none",cursor:"pointer",background:"transparent",
                 padding:"10px 4px 8px",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
-                <span style={{fontSize:22,filter:active?`drop-shadow(0 0 8px ${PAL.gold}aa)`:"none",opacity:active?1:.6}}>{item.icon}</span>
-                <span style={{fontSize:11,fontWeight:700,color:active?PAL.gold:PAL.textFaint}}>{item.label}</span>
+                <span style={{fontSize:23,lineHeight:1,color:active?PAL.gold:PAL.textDim,filter:active?`drop-shadow(0 0 8px ${PAL.gold}aa)`:"none"}}>{item.icon}</span>
+                <span style={{fontSize:12.5,fontWeight:700,color:active?PAL.gold:PAL.textDim}}>{item.label}</span>
               </button>
             );
           })}
