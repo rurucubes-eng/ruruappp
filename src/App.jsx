@@ -469,6 +469,16 @@ import LG_SAVANTS from "./assets/logo_savants.webp";
 import LG_CIVI from "./assets/logo_civi.webp";
 import SUDOMONO_LOGO from "./assets/sudomono_logo.webp";
 import CHESS_LOGO from "./assets/chess_logo.webp";
+import HC_SUDOCOLOR from "./assets/home_sudocolor.webp";
+import HA_SUDOCOLOR from "./assets/hc_art_sudocolor.webp";
+import LG_SUDOCOLOR from "./assets/logo_sudocolor.webp";
+import SUDOCOLOR_LOGO from "./assets/sudocolor_logo.webp";
+import SC_U from "./assets/sc_u.webp";
+import SC_D from "./assets/sc_d.webp";
+import SC_F from "./assets/sc_f.webp";
+import SC_B from "./assets/sc_b.webp";
+import SC_R from "./assets/sc_r.webp";
+import SC_L from "./assets/sc_l.webp";
 import SM_U from "./assets/sm_u.webp";
 import SM_D from "./assets/sm_d.webp";
 import SM_F from "./assets/sm_f.webp";
@@ -676,6 +686,8 @@ const TR = {
     illusion:"Illusion", illusionSub:"Des motifs qui trompent l'œil",
     hcIllusionSub:"Perception\net observation",
     hcChess3dSub:"Résolution complète\nchrono, duel & 3D",
+    sudocolor:"RUR'U' Sudocouleur", sudocolorSub:"9 couleurs différentes sur chaque face", hcSudocolorSub:"Résolution complète\nchrono, duel & 3D",
+    sudocolorRuleTitle:"🎨 Le cube RUR'U' Sudocouleur", sudocolorRule:"Chaque pièce du cube est d'une seule couleur, avec son symbole. Comme dans un sudoku, chaque face résolue montre 9 couleurs différentes, chacune à sa place. Le cube est résolu quand les 6 faces sont exactement comme sur le cube neuf, centres compris et bien droits.",
     chesscube:"RUR'U' Chess", chesscubeSub:"Une pièce d'échecs géante sur chaque face",
     chesscubeRuleTitle:"♞ Le cube RUR'U' Chess", chesscubeRule:"Chaque face porte une grande pièce d'échecs (cavalier, roi, dame, fou, tour, pion). Le cube est résolu quand les 6 images sont complètes et à l'endroit, centres compris. Ici, on le résout en entier : chrono, compte à rebours, duel ou cube 3D.",
     sudomono:"Sudocube Mono", sudomonoSub:"Le même motif sur les 6 faces", hcSudomonoSub:"Résolution complète\nchrono & duel",
@@ -827,7 +839,7 @@ const TR = {
     uBest:"Meilleur temps", uGames:"Parties", uStreak:"Jours de défi", uSeeProgress:"Voir ma progression",
     uGroupSolo:"Seul contre le chrono", uGroupDuo:"À deux", uGroupDisc:"Découvrir", uNew:"Nouveau",
     uNextDaily:"Nouveau défi dans {h} h {m} min", uDailyTodo:"À faire aujourd'hui",
-    hcResume:"REPRENDRE", hcNames:{monstro:"Monstrocube",classic:"Classique",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Scientifiques",civi:"Civilisations",tuto:"Tutoriel",chrono:"Chrono",splitrace:"60s Split Race",drills:"Entraînement"}, hcChooseCube:"CHOISIS TON CUBE", hcDiscover:"CONTENU INTERACTIF", hcPlay:"JOUER", hcConsult:"CONSULTER",
+    hcResume:"REPRENDRE", hcNames:{monstro:"Monstrocube",classic:"Classique",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudocouleur",sudomono:"Sudo Mono",savants:"Scientifiques",civi:"Civilisations",tuto:"Tutoriel",chrono:"Chrono",splitrace:"60s Split Race",drills:"Entraînement"}, hcChooseCube:"CHOISIS TON CUBE", hcDiscover:"CONTENU INTERACTIF", hcPlay:"JOUER", hcConsult:"CONSULTER",
     hcTraining:"ENTRAÎNEMENT",
     hcMonstroSub:"Amuse-toi\net progresse", hcClassicSub:"Résous la face\nau chrono", hcSudoSub:"Logique\net réflexion",
     hcTuto:"RUR'U' TUTORIEL", hcTutoSub:"Apprends à jouer pas à pas",
@@ -988,6 +1000,8 @@ const TR = {
     illusion:"Illusion", illusionSub:"Patterns that fool the eye",
     hcIllusionSub:"Perception\nand focus",
     hcChess3dSub:"Full solve\ntimer, duel & 3D",
+    sudocolor:"RUR'U' Sudocolour", sudocolorSub:"9 different colours on every face", hcSudocolorSub:"Full solve\ntimer, duel & 3D",
+    sudocolorRuleTitle:"🎨 The RUR'U' Sudocolour cube", sudocolorRule:"Every piece of the cube is a single colour, with its own symbol. Like in a sudoku, every solved face shows 9 different colours, each in its place. The cube is solved when all 6 faces look exactly like a brand-new cube, centres included and upright.",
     chesscube:"RUR'U' Chess", chesscubeSub:"A giant chess piece on every face",
     chesscubeRuleTitle:"♞ The RUR'U' Chess cube", chesscubeRule:"Each face carries a big chess piece (knight, king, queen, bishop, rook, pawn). The cube is solved when all 6 pictures are complete and upright, centres included. Here you solve it completely: timer, countdown, duel or 3D cube.",
     sudomono:"Sudocube Mono", sudomonoSub:"The same pattern on all 6 faces", hcSudomonoSub:"Full solve\ntimer & duel",
@@ -1139,7 +1153,7 @@ const TR = {
     uBest:"Best time", uGames:"Games", uStreak:"Challenge days", uSeeProgress:"See my progress",
     uGroupSolo:"Solo against the clock", uGroupDuo:"Two players", uGroupDisc:"Discover", uNew:"New",
     uNextDaily:"New challenge in {h} h {m} min", uDailyTodo:"To do today",
-    hcResume:"CONTINUE", hcNames:{monstro:"Monstrocube",classic:"Classic",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Scientists",civi:"Civilisations",tuto:"Tutorial",chrono:"Chrono",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"CHOOSE YOUR CUBE", hcDiscover:"INTERACTIVE CONTENT", hcPlay:"PLAY", hcConsult:"EXPLORE",
+    hcResume:"CONTINUE", hcNames:{monstro:"Monstrocube",classic:"Classic",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudocolour",sudomono:"Sudo Mono",savants:"Scientists",civi:"Civilisations",tuto:"Tutorial",chrono:"Chrono",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"CHOOSE YOUR CUBE", hcDiscover:"INTERACTIVE CONTENT", hcPlay:"PLAY", hcConsult:"EXPLORE",
     hcTraining:"TRAINING",
     hcMonstroSub:"Have fun\nand improve", hcClassicSub:"Solve the face\nagainst the clock", hcSudoSub:"Logic\nand focus",
     hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Learn to play step by step",
@@ -1300,6 +1314,8 @@ const TR = {
     illusion:"Illusion", illusionSub:"Muster, die das Auge täuschen",
     hcIllusionSub:"Wahrnehmung\nund Konzentration",
     hcChess3dSub:"Komplett lösen\nZeit, Duell & 3D",
+    sudocolor:"RUR'U' Sudofarbe", sudocolorSub:"9 verschiedene Farben auf jeder Seite", hcSudocolorSub:"Komplett lösen\nZeit, Duell & 3D",
+    sudocolorRuleTitle:"🎨 Der RUR'U' Sudofarbe-Würfel", sudocolorRule:"Jedes Teil des Würfels hat eine einzige Farbe, mit seinem eigenen Symbol. Wie bei einem Sudoku zeigt jede gelöste Seite 9 verschiedene Farben, jede an ihrem Platz. Der Würfel ist gelöst, wenn alle 6 Seiten genau wie bei einem neuen Würfel aussehen, Mitten eingeschlossen und aufrecht.",
     chesscube:"RUR'U' Chess", chesscubeSub:"Eine riesige Schachfigur auf jeder Seite",
     chesscubeRuleTitle:"♞ Der RUR'U' Chess-Würfel", chesscubeRule:"Jede Seite trägt eine große Schachfigur (Springer, König, Dame, Läufer, Turm, Bauer). Der Würfel ist gelöst, wenn alle 6 Bilder vollständig und aufrecht sind, Mittelsteine inklusive. Hier löst du ihn komplett: Zeitmessung, Countdown, Duell oder 3D-Würfel.",
     sudomono:"Sudocube Mono", sudomonoSub:"Das gleiche Muster auf allen 6 Seiten", hcSudomonoSub:"Komplett lösen\nZeit & Duell",
@@ -1451,7 +1467,7 @@ const TR = {
     uBest:"Bestzeit", uGames:"Spiele", uStreak:"Challenge-Tage", uSeeProgress:"Meinen Fortschritt ansehen",
     uGroupSolo:"Allein gegen die Uhr", uGroupDuo:"Zu zweit", uGroupDisc:"Entdecken", uNew:"Neu",
     uNextDaily:"Neue Challenge in {h} Std. {m} Min.", uDailyTodo:"Heute zu tun",
-    hcResume:"WEITERSPIELEN", hcNames:{monstro:"Monstrocube",classic:"Klassik",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudomono:"Sudo Mono",savants:"Wissenschaftler",civi:"Zivilisationen",tuto:"Tutorial",chrono:"Timer",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"WÄHLE DEINEN WÜRFEL", hcDiscover:"INTERAKTIVE INHALTE", hcPlay:"SPIELEN", hcConsult:"ENTDECKEN",
+    hcResume:"WEITERSPIELEN", hcNames:{monstro:"Monstrocube",classic:"Klassik",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudofarbe",sudomono:"Sudo Mono",savants:"Wissenschaftler",civi:"Zivilisationen",tuto:"Tutorial",chrono:"Timer",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"WÄHLE DEINEN WÜRFEL", hcDiscover:"INTERAKTIVE INHALTE", hcPlay:"SPIELEN", hcConsult:"ENTDECKEN",
     hcTraining:"TRAINING",
     hcMonstroSub:"Spaß haben\nund besser werden", hcClassicSub:"Die Seite\ngegen die Uhr lösen", hcSudoSub:"Logik\nund Konzentration",
     hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Schritt für Schritt spielen lernen",
@@ -1940,9 +1956,10 @@ const SKINS = {
   /* Sudocube Mono : 6 faces identiques -> uniquement des modes de résolution complète */
   sudomono:{ name:"sudomono", sprites:()=>SUDOKUBE_SPRITES, gen:sudoFace, color:"#ff3b4e", emoji:"🔢" },
   chesscube:{ name:"chesscube", sprites:()=>SUDOKUBE_SPRITES, gen:sudoFace, color:"#ffcc33", emoji:"♞" },
+  sudocolor:{ name:"sudocolor", sprites:()=>SUDOKUBE_SPRITES, gen:sudoFace, color:"#9b4dde", emoji:"🎨" },
 };
 /* univers où l'on résout le cube en entier (pas de face à reproduire) */
-const FULL_SOLVE = ["sudomono","chesscube"];
+const FULL_SOLVE = ["sudomono","chesscube","sudocolor"];
 function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function dailyFace(skin){ const rng = mulberry32(strSeed(todayKey()+"·"+skin)); return SKINS[skin].gen(rng); }
 
@@ -3232,6 +3249,7 @@ function HowToPlay({ t, onClose, skin }){
   const sections = [
     ...(skin==="sudomono" ? [{h:t.sudomonoRuleTitle, p:t.sudomonoRule, c:SKINS.sudomono.color}] : []),
     ...(skin==="chesscube" ? [{h:t.chesscubeRuleTitle, p:t.chesscubeRule, c:SKINS.chesscube.color}] : []),
+    ...(skin==="sudocolor" ? [{h:t.sudocolorRuleTitle, p:t.sudocolorRule, c:SKINS.sudocolor.color}] : []),
     {h:t.htGeneral, p:t.htGeneralTxt, c:theme},
     {h:t.htFace, p:t.htFaceTxt, c:PAL.gold},
     {h:t.htReverse, p:t.htReverseTxt, c:PAL.orange},
@@ -3644,6 +3662,7 @@ const CHRONO_CUBES = [
   { id:"monstro", fr:"Monstro", en:"Monstro", color:"#2fd46b" }, { id:"classic", fr:"Classique", en:"Classic", de:"Klassik", color:"#2f7bff" },
   { id:"sudoku", fr:"Sudocube", en:"Sudocube", color:"#ff2b2b" }, { id:"illusion", fr:"Illusion", en:"Illusion", color:"#ffd60a" },
   { id:"chesscube", fr:"Chess", en:"Chess", color:"#22c7e8" }, { id:"sudomono", fr:"Sudo Mono", en:"Sudo Mono", color:"#ff4fb0" },
+  { id:"sudocolor", fr:"Sudocouleur", en:"Sudocolour", de:"Sudofarbe", color:"#9b4dde" },
   { id:"savants", fr:"Scientifiques", en:"Scientists", de:"Wissenschaftler", color:"#a066ff" }, { id:"civi", fr:"Civilisations", en:"Civilisations", de:"Zivilisationen", color:"#ff8a1a" },
 ];
 function ChronoCubePicker({ t, value, onChange }){
@@ -3663,7 +3682,7 @@ function ChronoCubePicker({ t, value, onChange }){
 function SkinSpinCube({ skin, size=150, glow, onClick }){
   const s=size, half=s/2;
   const tiles = (typeof tiles3d==="function") ? tiles3d(skin) : null;
-  const big = skin==="chesscube" ? CHESS3D_IMG : (skin==="sudomono" ? SUDOMONO_IMG : null);
+  const big = skin==="chesscube" ? CHESS3D_IMG : skin==="sudomono" ? SUDOMONO_IMG : skin==="sudocolor" ? SUDOCOLOR_IMG : null;
   const face = k=>{
     if(tiles) return tiles[k].map((src,i)=>(
       <img key={i} src={src} alt="" draggable={false} style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:Math.max(2,s*.035),display:"block"}}/>));
@@ -5560,6 +5579,10 @@ function miniFaceCells(id){
     return Array.from({length:9},(_,i)=>({ bg:{ backgroundImage:`url(${CHESS3D_IMG.F})`, backgroundSize:"300% 300%",
       backgroundPosition:`${(i%3)*50}% ${Math.floor(i/3)*50}%` } }));
   }
+  if(id==="sudocolor"){   /* Sudocouleur : la face de devant, non mélangée */
+    return Array.from({length:9},(_,i)=>({ bg:{ backgroundImage:`url(${SUDOCOLOR_IMG.F})`, backgroundSize:"300% 300%",
+      backgroundPosition:`${(i%3)*50}% ${Math.floor(i/3)*50}%` } }));
+  }
   if(id==="sudomono"){
     const faces=Object.values(SUDOMONO_IMG);
     return Array.from({length:9},(_,i)=>{ const cell=pick(kind(i));
@@ -5590,9 +5613,9 @@ function HomeMiniFace({ id, color, pressed }){
 
 /* Logos des cartes d'accueil (fond transparent), par identifiant de carte */
 /* Visuels carrés des cartes de l'accueil (logo + cube) */
-const HOME_ART = { monstro:HA_MONSTRO, classic:HA_CLASSIC, sudoku:HA_SUDOKU, illusion:HA_ILLUSION, chess3d:HA_CHESS3D, sudomono:HA_SUDOMONO, savants:HA_SAVANTS, civi:HA_CIVI };
+const HOME_ART = { monstro:HA_MONSTRO, classic:HA_CLASSIC, sudoku:HA_SUDOKU, illusion:HA_ILLUSION, chess3d:HA_CHESS3D, sudocolor:HA_SUDOCOLOR, sudomono:HA_SUDOMONO, savants:HA_SAVANTS, civi:HA_CIVI };
 const HOME_LOGOS = { monstro:LG_MONSTRO, classic:LG_CLASSIC, sudoku:LG_SUDOKU, illusion:LG_ILLUSION,
-  chess3d:LG_CHESSCUBE, sudomono:LG_SUDOMONO, savants:LG_SAVANTS, civi:LG_CIVI };
+  chess3d:LG_CHESSCUBE, sudocolor:LG_SUDOCOLOR, sudomono:LG_SUDOMONO, savants:LG_SAVANTS, civi:LG_CIVI };
 function CubeCard({ img, art, logo, faceId, emoji, title, sub, color, cta, onClick, framed, btnText, glow }){
   const [p,setP] = useState(false);
   /* Visuel qui a déjà son propre cadre néon : pas de contour ajouté,
@@ -5768,6 +5791,7 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
     { id:"illusion",img:HC_ILLUSION,sub:t.hcIllusionSub, color:"#ffd60a", btnText:"#3a2c00", onClick:()=>openUni("illusion") },
     { id:"chess3d", img:HC_CHESS3D, sub:t.hcChess3dSub,  color:"#22c7e8", btnText:"#06222a", onClick:()=>openUni("chesscube") },
     { id:"sudomono",img:HC_SUDOMONO,sub:t.hcSudomonoSub, color:"#ff4fb0", onClick:()=>openUni("sudomono") },
+    { id:"sudocolor",img:HC_SUDOCOLOR,sub:t.hcSudocolorSub, color:"#9b4dde", onClick:()=>openUni("sudocolor") },
   ];
   const savoirs = [
     { id:"savants", img:HC_SAVANTS, sub:t.hcSavantsSub, color:"#a066ff", onClick:()=>launch("savants") },
@@ -6121,13 +6145,13 @@ function ProgressScreen({ t, skin, onBack, launch }){
     : { bg:`radial-gradient(120% 80% at 50% 0%,${PAL.bg2},${PAL.dark} 75%)`, card:PAL.card,
         ring:PAL.gold, ink:PAL.text, dim:PAL.textDim, ring2:PAL.cardHi };
 
-  const uniLabel = { classic:t.speedFace, monstro:t.monstro, sudoku:t.sudo, illusion:t.illusion, sudomono:t.sudomono, chesscube:t.chesscube }[skin] || "";
+  const uniLabel = { classic:t.speedFace, monstro:t.monstro, sudoku:t.sudo, illusion:t.illusion, sudomono:t.sudomono, chesscube:t.chesscube, sudocolor:t.sudocolor }[skin] || "";
 
   const modes = FULL_SOLVE.includes(skin) ? [
     { key:"chrono",    icon:"🧩", label:t.chrono,        color:PAL.purple, go:"chrono" },
     { key:"chronorev", icon:"⏳", label:t.revChronoTile, color:PAL.orange, go:"chronorev" },
     { key:"duelsolve", icon:"⚔️", label:t.duel,          color:PAL.green,  go:"duelsolve" },
-    { key:"cube3d",    icon:"👆", label:t.cube3dTile,    color:SKINS[skin].color, go:skin==="chesscube"?"chess3d":"sudo3d" },
+    { key:"cube3d",    icon:"👆", label:t.cube3dTile,    color:SKINS[skin].color, go:skin==="chesscube"?"chess3d":skin==="sudocolor"?"scol3d":"sudo3d" },
   ] : [
     { key:"challenge", icon:"🎯", label:t.faceTile,    color:PAL.gold,   go:"face" },
     { key:"reverse",   icon:"⏳", label:t.reverseTile, color:PAL.orange, go:"reverse" },
@@ -6763,6 +6787,10 @@ const cube3dProgress = skinKey => ms => { const d=loadS(); const sd=d[skinKey]||
 function ChessCubeScreen({ onBack, t }){
   return <Cube3DScreen onBack={onBack} t={t} title="♞ RUR'U' CHESS" accent="#ffcc33" faces={CHESS3D_IMG} lsKey="rurucube_chess3d" onSolved={cube3dProgress("chesscube")}/>;
 }
+const SUDOCOLOR_IMG = { U:SC_U, D:SC_D, F:SC_F, B:SC_B, R:SC_R, L:SC_L };
+function SudoColorCubeScreen({ onBack, t }){
+  return <Cube3DScreen onBack={onBack} t={t} title={"🎨 "+t.sudocolor.toUpperCase()} accent="#9b4dde" faces={SUDOCOLOR_IMG} lsKey="rurucube_sudocolor3d" onSolved={cube3dProgress("sudocolor")}/>;
+}
 function ClassicCubeScreen({ onBack, t }){
   return <Cube3DScreen onBack={onBack} t={t} title={"🎨 "+t.cube3dTitle} accent="#3cc4b4" colors={CLASSIC3D_COLORS} lsKey="rurucube_classic3d"/>;
 }
@@ -7367,6 +7395,24 @@ const NOTICE = {
       goal:"Den Würfel komplett lösen: die 6 Schachfiguren wieder zusammensetzen, vollständig und aufrecht.",
       tip:"Die Mitte jeder Seite muss aufrecht stehen: Eine liegende Figur ist nicht fertig.",
       pre:"Vor dem Chess Cube musst du einen Klassik-Würfel lösen können. Lerne die Methode mit ihm und wende sie dann hier an." } },
+  sudocolor:{ color:"#9b4dde", logo:LG_SUDOCOLOR, img:HC_SUDOCOLOR, solver:false,
+    modes:["chrono","chronorev","duelsolve","scol3d"],
+    fr:{ lvl:"Expert", tag:"Un sudoku de couleurs sur chaque face.",
+      concept:"Chaque pièce du cube est d'une seule couleur, avec son propre symbole. Il y a 9 couleurs : comme dans un sudoku, chaque face résolue les montre toutes les 9, une seule fois chacune.",
+      goal:"Résoudre complètement le cube : remettre chaque pièce à sa place pour que les 6 faces retrouvent leurs 9 couleurs, exactement comme sur le cube neuf.",
+      tip:"Les faces ne sont pas unies : ne cherche pas une couleur par face. Repère plutôt le centre de chaque face et la place de chaque couleur autour de lui. Le centre doit être bien droit.",
+      pre:"Avant le Sudocouleur, il faut savoir résoudre un cube Classique. Apprends la méthode avec lui, puis applique-la ici." },
+    en:{ lvl:"Expert", tag:"A colour sudoku on every face.",
+      concept:"Every piece of the cube is a single colour, with its own symbol. There are 9 colours: like in a sudoku, every solved face shows all 9 of them, each one only once.",
+      goal:"Solve the whole cube: put every piece back in place so all 6 faces get their 9 colours back, exactly like a brand-new cube.",
+      tip:"The faces are not a single colour: don't look for one colour per face. Instead, find the centre of each face and where each colour sits around it. The centre must be upright.",
+      pre:"Before the Sudocolour, you need to know how to solve a Classic cube. Learn the method with it, then apply it here." },
+    de:{ lvl:"Experte",
+      tag:"Ein Farben-Sudoku auf jeder Seite.",
+      concept:"Jedes Teil des Würfels hat eine einzige Farbe, mit seinem eigenen Symbol. Es gibt 9 Farben: Wie bei einem Sudoku zeigt jede gelöste Seite alle 9, jede nur einmal.",
+      goal:"Den Würfel komplett lösen: jedes Teil an seinen Platz bringen, damit alle 6 Seiten wieder ihre 9 Farben zeigen, genau wie bei einem neuen Würfel.",
+      tip:"Die Seiten sind nicht einfarbig: Suche nicht eine Farbe pro Seite. Finde lieber die Mitte jeder Seite und den Platz jeder Farbe drumherum. Die Mitte muss aufrecht stehen.",
+      pre:"Vor dem Sudofarbe-Würfel musst du einen Klassik-Würfel lösen können. Lerne die Methode mit ihm und wende sie dann hier an." } },
   sudomono:{ color:"#ff3b4e", logo:LG_SUDOMONO, img:HC_SUDOMONO, solver:false,
     modes:["chrono","chronorev","duelsolve","sudo3d"],
     fr:{ lvl:"Expert", tag:"Le même motif sur les 6 faces.",
@@ -7422,7 +7468,7 @@ const NOTICE = {
       tip:"Das Emblem der Zivilisation muss aufrecht stehen. Eine Seite ist erst fertig, wenn das Emblem und seine 8 Symbole richtig herum sind.",
       faces:[["Maya", "Rapa Nui"], ["Mesopotamien", "Rom"], ["Ägypten", "China"]] } },
 };
-NOTICE_MODES.chess3d = NOTICE_MODES.cube3d; NOTICE_MODES.sudo3d = NOTICE_MODES.cube3d;
+NOTICE_MODES.chess3d = NOTICE_MODES.cube3d; NOTICE_MODES.sudo3d = NOTICE_MODES.cube3d; NOTICE_MODES.scol3d = NOTICE_MODES.cube3d;
 NOTICE_MODES.kchrono = NOTICE_MODES.chrono; NOTICE_MODES.k3d = NOTICE_MODES.cube3d;
 
 /* bouton « Notice du cube », en tête des pages de cube */
@@ -7537,7 +7583,7 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
   const sdU = data[skin] || {};
   /* stats du joueur pour ce cube */
   const STATK = { face:"challenge", reverse:"reverse", blind:"blind", chrono:"chrono", motifs:"motifs", duel:"duel", duelsolve:"duelsolve", cube3d:"cube3d",
-    chronorev:"chronorev", sudo3d:"cube3d", chess3d:"cube3d" };
+    chronorev:"chronorev", sudo3d:"cube3d", chess3d:"cube3d", scol3d:"cube3d" };
   const allSt = Object.values(STATK).filter((v,i,a)=>a.indexOf(v)===i).map(k=>sdU[k]||{}).concat([sdU.daily||{}]);
   const uBest = allSt.reduce((a,st)=>(st.best!=null&&(a==null||st.best<a))?st.best:a, null);
   const uGames = allSt.reduce((a,st)=>a+(st.games||0),0);
@@ -7556,6 +7602,7 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
     illusion:{ logo:ILLUSION_LOGO, label:t.illusion, sub:t.illusionSub },
     sudomono:{ logo:SUDOMONO_LOGO, label:t.sudomono, sub:t.sudomonoSub },
     chesscube:{ logo:CHESS_LOGO, label:t.chesscube, sub:t.chesscubeSub },
+    sudocolor:{ logo:SUDOCOLOR_LOGO, label:t.sudocolor, sub:t.sudocolorSub },
   };
   const cur = defs[skin]; const c = SKINS[skin].color;
   const neon = skin==="sudoku";
@@ -7585,7 +7632,7 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
     ch,
     { id:"chronorev", icon:"⏳", title:t.revChronoTile, sub:t.revChronoSub, color:PAL.orange },
     { id:"duelsolve", icon:"⚔️", title:t.duel,          sub:t.duelSolveSub, color:PAL.green },
-    { id:skin==="chesscube"?"chess3d":"sudo3d", icon:"👆", title:t.cube3dTile, sub:t.cube3dSub, color:SKINS[skin].color }); }
+    { id:skin==="chesscube"?"chess3d":skin==="sudocolor"?"scol3d":"sudo3d", icon:"👆", title:t.cube3dTile, sub:t.cube3dSub, color:SKINS[skin].color }); }
   return (
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"20px 16px 48px",minHeight:"100vh",position:"relative",zIndex:1}}>
       {neon&&<div style={{position:"fixed",inset:0,zIndex:-1,pointerEvents:"none",
@@ -7668,7 +7715,7 @@ function UniversScreen({ t, skin, setSkin, launch, onBack, openHelp }){
       {/* Modes, rangés par famille, en 2 colonnes */}
       {[["solo",t.uGroupSolo,["face","reverse","blind","motifs","chrono","chronorev"]],
         ["duo",t.uGroupDuo,["duel","duelsolve"]],
-        ["disc",t.uGroupDisc,["cube3d","sudo3d","chess3d"]]].map(([gid,glabel,ids])=>{
+        ["disc",t.uGroupDisc,["cube3d","sudo3d","chess3d","scol3d"]]].map(([gid,glabel,ids])=>{
         const gm = modes.filter(m=>ids.includes(m.id));
         if(!gm.length) return null;
         return (
@@ -7855,6 +7902,7 @@ export default function App(){
         {screen==="hchrono"&&<ChronoScreen onBack={back} t={t} skin={skin} pick/>}
         {screen==="splitrace"&&<SplitRaceScreen onBack={back} t={t} onDrill={(i)=>{ setDrillIdx(i); go("drill"); }}/>}
         {screen==="chess3d"&&<ChessCubeScreen onBack={toUnivers} t={t}/>}
+        {screen==="scol3d"&&<SudoColorCubeScreen onBack={toUnivers} t={t}/>}
         {screen==="cube3d"&&(skin==="classic" ? <ClassicCubeScreen onBack={toUnivers} t={t}/> : <TilesCubeScreen key={skin} onBack={toUnivers} t={t} id={skin}/>)}
         {screen==="chronorev"&&<ChronoRevScreen onBack={toUnivers} t={t} skin={skin}/>}
         {screen==="duelsolve"&&<DuelScreen onBack={toUnivers} t={t} skin={skin} full/>}
