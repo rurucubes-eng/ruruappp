@@ -842,7 +842,7 @@ const TR = {
     hcResume:"REPRENDRE", hcNames:{monstro:"Monstrocube",classic:"Classique",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudocouleur",sudomono:"Sudo Mono",savants:"Scientifiques",civi:"Civilisations",tuto:"Tutoriel",chrono:"Chrono",splitrace:"60s Split Race",drills:"Entraînement"}, hcChooseCube:"CHOISIS TON CUBE", hcDiscover:"CONTENU INTERACTIF", hcPlay:"JOUER", hcConsult:"CONSULTER",
     hcTraining:"ENTRAÎNEMENT",
     hcMonstroSub:"Amuse-toi\net progresse", hcClassicSub:"Résous la face\nau chrono", hcSudoSub:"Logique\net réflexion",
-    hcTuto:"RUR'U' TUTORIEL", hcTutoSub:"Apprends à jouer pas à pas",
+    hcTuto:"RUR'U' TUTORIEL", hcTutoSub:"Apprends à jouer pas à pas", hcTutoBigTitle:"TUTOS", hcTutoBigSub:"Apprends à résoudre le célèbre cube", hcTutoBigLine:"Pas à pas, même si tu n'as jamais réussi", hcTutoBigBtn:"COMMENCER",
     hcChrono:"RUR'U' CHRONO", hcChronoSub:"Bats tes records",
     hcSplitRace:"60S SPLIT RACE", hcSplitRaceSub:"Résolution en étapes chronométrées",
     hcSavants:"RUR'U' SCIENTIFIQUE", hcSavantsSub:"Découvre les sciences\nautrement",
@@ -1156,7 +1156,7 @@ const TR = {
     hcResume:"CONTINUE", hcNames:{monstro:"Monstrocube",classic:"Classic",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudocolour",sudomono:"Sudo Mono",savants:"Scientists",civi:"Civilisations",tuto:"Tutorial",chrono:"Chrono",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"CHOOSE YOUR CUBE", hcDiscover:"INTERACTIVE CONTENT", hcPlay:"PLAY", hcConsult:"EXPLORE",
     hcTraining:"TRAINING",
     hcMonstroSub:"Have fun\nand improve", hcClassicSub:"Solve the face\nagainst the clock", hcSudoSub:"Logic\nand focus",
-    hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Learn to play step by step",
+    hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Learn to play step by step", hcTutoBigTitle:"TUTORIALS", hcTutoBigSub:"Learn to solve the famous cube", hcTutoBigLine:"Step by step, even if you've never managed it", hcTutoBigBtn:"START",
     hcChrono:"RUR'U' TIMER", hcChronoSub:"Beat your records",
     hcSplitRace:"60S SPLIT RACE", hcSplitRaceSub:"Step-by-step timed solve",
     hcSavants:"RUR'U' SCIENCE", hcSavantsSub:"Discover science\nin a new way",
@@ -1470,7 +1470,7 @@ const TR = {
     hcResume:"WEITERSPIELEN", hcNames:{monstro:"Monstrocube",classic:"Klassik",sudoku:"Sudocube",illusion:"Illusion",chess3d:"Chess Cube",sudocolor:"Sudofarbe",sudomono:"Sudo Mono",savants:"Wissenschaftler",civi:"Zivilisationen",tuto:"Tutorial",chrono:"Timer",splitrace:"60s Split Race",drills:"Training"}, hcChooseCube:"WÄHLE DEINEN WÜRFEL", hcDiscover:"INTERAKTIVE INHALTE", hcPlay:"SPIELEN", hcConsult:"ENTDECKEN",
     hcTraining:"TRAINING",
     hcMonstroSub:"Spaß haben\nund besser werden", hcClassicSub:"Die Seite\ngegen die Uhr lösen", hcSudoSub:"Logik\nund Konzentration",
-    hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Schritt für Schritt spielen lernen",
+    hcTuto:"RUR'U' TUTORIAL", hcTutoSub:"Schritt für Schritt spielen lernen", hcTutoBigTitle:"TUTORIALS", hcTutoBigSub:"Lerne, den berühmten Würfel zu lösen", hcTutoBigLine:"Schritt für Schritt, auch wenn du es nie geschafft hast", hcTutoBigBtn:"LOS GEHT'S",
     hcChrono:"RUR'U' TIMER", hcChronoSub:"Schlag deine Rekorde",
     hcSplitRace:"60S SPLIT RACE", hcSplitRaceSub:"Lösen in Etappen auf Zeit",
     hcSavants:"RUR'U' WISSENSCHAFT", hcSavantsSub:"Wissenschaft\nneu entdecken",
@@ -2098,22 +2098,55 @@ function ComingSoonScreen({ onBack, t }){
     </div>
   );
 }
-/* ═══ ÉCRAN TUTORIEL — chapitres vidéo ══════════════════════════
-   Renseigne ici l'identifiant YouTube de chaque chapitre : c'est la
-   partie après "watch?v=" dans l'adresse. Laisse la chaîne vide tant
-   que la vidéo n'est pas tournée, le chapitre s'affichera alors
-   comme « bientôt disponible ».
+/* ═══ ÉCRAN TUTORIEL — une vidéo par étape ══════════════════════
+   Colle entre les guillemets le lien YouTube de la vidéo de chaque
+   étape (lien complet, lien court youtu.be ou lien Shorts : tout marche).
+   Chaîne vide = pas de vidéo : le bloc vidéo n'apparaît pas sur l'étape.
+   Optionnel : ytEn / ytDe pour une version anglaise / allemande
+   (sinon la vidéo française est montrée à tous).
+   vertical:true si la vidéo est filmée en vertical (format Shorts).
    ═══════════════════════════════════════════════════════════════ */
 const TUTO_VIDEOS = [
-  { id:"pieces",        yt:"" },   /* 0 · les pièces et les mouvements */
-  { id:"croix",         yt:"" },   /* 1 · la croix blanche bien alignée */
-  { id:"couronne1",     yt:"" },   /* 2 · la première couronne */
-  { id:"couronne2",     yt:"" },   /* 3 · la deuxième couronne */
-  { id:"croixJaune",    yt:"" },   /* 4 · la croix jaune */
-  { id:"croixAlignee",  yt:"" },   /* 5 · la croix jaune bien alignée */
-  { id:"coinsPlaces",   yt:"" },   /* 6 · les coins à leur place */
-  { id:"coinsTournes",  yt:"" },   /* 7 · les coins bien tournés */
+  { id:"pieces",        yt:"https://youtu.be/v5Jeh9WXk2k", ytEn:"", ytDe:"", vertical:false },   /* 1 · les pièces et les mouvements */
+  { id:"croix",         yt:"https://youtu.be/b3eBxadFqLg", ytEn:"", ytDe:"", vertical:false },   /* 2 · la croix blanche bien alignée */
+  { id:"couronne1",     yt:"https://youtu.be/EAvKMfUPY34", ytEn:"", ytDe:"", vertical:false },   /* 3 · la première couronne */
+  { id:"couronne2",     yt:"https://youtu.be/Z0FcnIqjxus", ytEn:"", ytDe:"", vertical:false },   /* 4 · la deuxième couronne */
+  { id:"croixJaune",    yt:"https://youtu.be/wTpdzoUe6XE", ytEn:"", ytDe:"", vertical:false },   /* 5 · la croix jaune */
+  { id:"croixAlignee",  yt:"https://youtu.be/NrC6O5lxVnE", ytEn:"", ytDe:"", vertical:false },   /* 6 · la croix jaune bien alignée */
+  { id:"coinsPlaces",   yt:"https://youtu.be/M48FUigUDCw", ytEn:"", ytDe:"", vertical:false },   /* 7 · les coins à leur place */
+  { id:"coinsTournes",  yt:"https://youtu.be/UhhuSJhpl14", ytEn:"", ytDe:"", vertical:false },   /* 8 · les coins bien tournés */
 ];
+/* identifiant YouTube à partir d'un lien collé (ou d'un identifiant seul) */
+const ytIdOf = s=>{ s=(s||"").trim(); if(!s) return "";
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : (/^[A-Za-z0-9_-]{11}$/.test(s) ? s : ""); };
+const tutoVideoOf = (idx,t)=>{ const v=TUTO_VIDEOS[idx]; if(!v) return null; const L=LANG_OF(t);
+  const id = ytIdOf((L==="en"&&v.ytEn)||(L==="de"&&v.ytDe)||v.yt); return id ? {id,vertical:!!v.vertical} : null; };
+/* lecteur léger : la miniature s'affiche, YouTube ne se charge qu'au toucher */
+function TutoVideo({ t, video, col }){
+  const [play,setPlay] = useState(false);
+  const ratio = video.vertical ? "9 / 16" : "16 / 9";
+  return (
+    <div style={{marginBottom:14}}>
+      <div style={{fontSize:12,fontWeight:800,letterSpacing:1.5,color:PAL.textDim,margin:"0 0 9px"}}>🎬 {t.tutoVideo.toUpperCase()}</div>
+      <div style={{position:"relative",width:"100%",maxWidth:video.vertical?300:"100%",margin:"0 auto",aspectRatio:ratio,borderRadius:16,overflow:"hidden",
+        background:"#000",boxShadow:`0 0 0 2px ${col}88, 0 8px 22px rgba(0,0,0,.45)`}}>
+        {play
+          ? <iframe src={"https://www.youtube-nocookie.com/embed/"+video.id+"?autoplay=1&rel=0&playsinline=1&modestbranding=1"}
+              title={t.tutoVideo} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen
+              style={{position:"absolute",inset:0,width:"100%",height:"100%",border:"none"}}/>
+          : <button onClick={()=>setPlay(true)} aria-label={t.tutoVideo}
+              style={{position:"absolute",inset:0,width:"100%",height:"100%",border:"none",padding:0,cursor:"pointer",background:"#000"}}>
+              <img src={"https://i.ytimg.com/vi/"+video.id+"/hqdefault.jpg"} alt="" loading="lazy"
+                style={{width:"100%",height:"100%",objectFit:"cover",display:"block",opacity:.85}}/>
+              <span style={{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)",width:68,height:68,borderRadius:"50%",
+                display:"flex",alignItems:"center",justifyContent:"center",background:col,boxShadow:"0 6px 20px rgba(0,0,0,.55)",
+                fontSize:28,color:"#1a1228",paddingLeft:5}}>▶</span>
+            </button>}
+      </div>
+    </div>
+  );
+}
 
 function TutoMovesCube({ t, fr, labels }){
   const stageRef = useRef(null);
@@ -2816,6 +2849,9 @@ function TutoStepPage({ t, idx, onBack, onGo, video, onSolveur }){
             <div style={{fontSize:12.5,color:PAL.textDim,fontWeight:600,marginTop:3}}>{ch.s}</div>
           </div>
         </div>
+
+        {/* la vidéo de l'étape (si son lien est renseigné dans TUTO_VIDEOS) */}
+        {(()=>{ const v=tutoVideoOf(idx,t); return v ? <TutoVideo key={"v"+idx} t={t} video={v} col={col}/> : null; })()}
 
         {idx===0&&notaToggle}
 
@@ -5846,6 +5882,34 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
     </div>
   );
 
+  /* Grande bannière Tutos, en tête de l'accueil (même taille que le solveur) */
+  const tutoCard = all.find(c=>c.id==="tuto");
+  const TUTO_COLS = ["#ffd500","#ff3b30","#2f7bff","#2fd46b","#ff8a00","#ffffff","#2f7bff","#ffd500","#ff3b30"];
+  const tutoBig = (
+    <button onClick={tutoCard.onClick} aria-label={t.hcTutoBigTitle+" — "+t.hcTutoBigSub}
+      style={{width:"100%",maxWidth:wide?620:420,marginTop:wide?22:16,padding:0,border:"none",cursor:"pointer",fontFamily:"inherit",
+        borderRadius:22,aspectRatio:"2 / 1",display:"flex",flexDirection:"column",textAlign:"left",
+        background:"radial-gradient(120% 90% at 85% 10%,#3a2a00 0%,#1a1406 45%,#0d0b07 100%)",
+        boxShadow:"0 0 0 2px #ffcf2b, 0 10px 30px rgba(255,190,40,.28)",transition:"transform .12s"}}
+      onPointerDown={e=>e.currentTarget.style.transform="scale(.97)"} onPointerUp={e=>e.currentTarget.style.transform=""} onPointerLeave={e=>e.currentTarget.style.transform=""}>
+      <div style={{flex:1,display:"flex",alignItems:"center",gap:wide?26:16,padding:wide?"18px 30px 0":"12px 18px 0"}}>
+        <div aria-hidden="true" style={{flexShrink:0,width:wide?120:84,height:wide?120:84,padding:wide?7:5,borderRadius:wide?16:12,background:"#111",
+          display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:wide?6:4,transform:"rotate(-10deg)",boxShadow:"0 0 26px rgba(255,207,43,.45)"}}>
+          {TUTO_COLS.map((c,i)=><div key={i} style={{background:c,borderRadius:wide?7:5}}/>)}
+        </div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:wide?60:38,fontWeight:900,lineHeight:.95,letterSpacing:1,color:"#ffcf2b",textShadow:"0 3px 0 #7a5600"}}>{t.hcTutoBigTitle}</div>
+          <div style={{fontSize:wide?21:16,fontWeight:800,lineHeight:1.2,color:"#fff",marginTop:6}}>{t.hcTutoBigSub}</div>
+          <div style={{fontSize:wide?15:12.5,fontWeight:600,lineHeight:1.3,color:"#e8dcb8",marginTop:4}}>{t.hcTutoBigLine}</div>
+        </div>
+      </div>
+      <div style={{margin:wide?"0 24px 20px":"0 14px 14px",borderRadius:999,padding:wide?"14px 0":"10px 0",textAlign:"center",
+        background:"linear-gradient(180deg,#ffe066,#ffc400)",boxShadow:"0 4px 0 #9a7200"}}>
+        <span style={{fontWeight:900,fontSize:wide?22:17,letterSpacing:1,color:"#3a2c00"}}>{t.hcTutoBigBtn} ›</span>
+      </div>
+    </button>
+  );
+
   /* Bannière du solveur de cube (l'image contient déjà le bouton « Consulter ») */
   const solveurBtn = (
     <button onClick={()=>launch("solveur")} aria-label={t.solveurTitle}
@@ -5911,6 +5975,7 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
       </div>
       <InstallBanner t={t}/>
       {resumeCard}
+      {tutoBig}
       <div style={{width:"100%",maxWidth:1048,display:"flex",flexDirection:"column",alignItems:"center"}}>
         <HomeLabel>{t.hcChooseCube}</HomeLabel>
         {deskRow(cubes.map(cubeCard), 3)}
@@ -5925,6 +5990,7 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
 
   const main = (
     <div style={{width:"100%",maxWidth:wide?800:420,display:"flex",flexDirection:"column",alignItems:"center"}}>
+      {tutoBig}
       {/* Les cubes */}
       <HomeLabel>{t.hcChooseCube}</HomeLabel>
       <div className="stagger" style={{width:"100%",display:"grid",
