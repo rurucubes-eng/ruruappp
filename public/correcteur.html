@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solveur de cube 3×3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Ardoise et or : chaque étape tient sur un seul écran, la grille puis le cube 3D prennent la place restante */
+  --bg: #1a1a1a;
+  --panel: #24231f;
+  --line: #3b3932;
+  --ink: #efe9da;
+  --muted: #a8a190;
+  --gold: #c9a227;
+  --bad: #ff7a66;
+  --display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --body: Figtree, "Segoe UI", system-ui, sans-serif;
+  --c0: #f3f2ec; --c1: #d62b3f; --c2: #1fa457; --c3: #f2c531; --c4: #f37b1d; --c5: #2c6fdb; --cx: #34322d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.35; -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 480px; height: 100%; min-height: 520px; margin: 0 auto; padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+header h1 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .04em; margin: 0; }
+header h1 span { color: var(--gold); }
+header p { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+section[hidden] { display: none; }
+p { margin: 0; }
+.how { color: var(--muted); font-size: 14px; }
+.how b { color: var(--ink); font-weight: 600; }
+.hold { border-left: 3px solid var(--gold); padding-left: 10px; font-weight: 600; }
+.hold small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.btn { background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 15px; min-height: 46px; white-space: nowrap; }
+.btn.strong { border-color: var(--muted); }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: #1a1a1a; font-family: var(--display); font-weight: 400; font-size: 22px; letter-spacing: .06em; padding: 6px 12px; min-height: 50px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.linkrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.link { background: none; border: 0; padding: 4px 0; color: var(--gold); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Étape 1 */
+.tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.tab { background: transparent; border: 1px solid var(--line); border-radius: 9px; padding: 5px 2px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: var(--muted); position: relative; }
+.tab i { width: 18px; height: 18px; border-radius: 5px; display: block; }
+.tab[aria-selected="true"] { border-color: var(--gold); color: var(--ink); background: #2d2b25; }
+.tab.full::after { content: "✓"; position: absolute; top: 1px; right: 4px; color: var(--gold); font-size: 11px; }
+.tab.bad { border-color: var(--bad); }
+.gridwrap { flex: 1; min-height: 150px; display: flex; justify-content: center; align-items: center; }
+.facebox { height: 100%; max-height: 330px; aspect-ratio: 1; max-width: 100%; display: grid; grid-template-columns: 10px 1fr 10px; grid-template-rows: 10px 1fr 10px; gap: 5px; }
+.hint { border-radius: 4px; }
+.hint.t { grid-area: 1 / 2; } .hint.l { grid-area: 2 / 1; } .hint.r { grid-area: 2 / 3; } .hint.b { grid-area: 3 / 2; }
+.big { grid-area: 2 / 2; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; background: #0d0d0c; padding: 5px; border-radius: 12px; min-height: 0; }
+.cell { border-radius: 9px; border: 0; padding: 0; background: var(--cx); position: relative; min-height: 0; }
+.cell.unset { box-shadow: inset 0 0 0 2px #4a473f; }
+.cell.err { box-shadow: 0 0 0 3px var(--bad); z-index: 1; }
+.cell.center { cursor: default; }
+.cell.center::after { content: ""; position: absolute; inset: 38%; border-radius: 50%; background: rgba(0,0,0,.35); }
+.palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sw { height: 44px; border-radius: 11px; border: 0; padding: 0; display: grid; place-items: center; color: #1a1a1a; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sw[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sw.over { color: #fff; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.45) 0 6px, transparent 6px 12px); }
+.msg { color: var(--bad); font-size: 14px; }
+.msg:empty { display: none; }
+
+/* Scan */
+.msg.info { color: var(--gold); }
+.solverow { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+.cam { grid-area: 2 / 2; position: relative; overflow: hidden; border-radius: 12px; background: #0d0d0c; min-height: 0; }
+.cam video, .cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam .guide { position: absolute; inset: 12%; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.cam .guide div { border: 1.5px solid rgba(255,255,255,.85); position: relative; }
+.cam .guide div.mid { border-width: 6px; border-radius: 10px; }
+.cam .guide i { position: absolute; right: 8%; bottom: 8%; width: 30%; height: 30%; border-radius: 50%; border: 2px solid #0b0b0a; background: transparent; }
+.cam.flash::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: .7; }
+.cam .bar { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--gold); width: 0; }
+label.link { cursor: pointer; }
+/* après chaque scan, la face lue bascule vers la suivante pour montrer le geste */
+.roll { position: absolute; inset: 0; background: #0d0d0c; opacity: 0; transition: opacity .3s; z-index: 1; pointer-events: none; }
+.cam.turn .roll { opacity: 1; }
+.rollstage { position: absolute; left: 50%; top: 34%; width: 0; height: 0; perspective: 700px; }
+.rollbox { position: absolute; transform-style: preserve-3d; }
+.rf { position: absolute; background: #0b0b0a; border-radius: 10px; padding: 5px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 5px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rf span { border-radius: 6px; background: var(--cx); }
+.gest { position: absolute; left: 0; right: 0; bottom: 5%; padding: 0 10px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.cam.turn .gest { opacity: 1; }
+.gest svg { width: 60px; height: 34px; }
+.gest svg.down { transform: rotate(-90deg); } .gest svg.right { transform: scaleX(-1); } .gest svg.up { transform: rotate(90deg); } .gest svg.none { visibility: hidden; height: 6px; }
+.gest b { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.05; letter-spacing: .04em; color: var(--gold); text-wrap: balance; }
+.gest small { font-size: 13px; font-weight: 600; color: var(--ink); }
+.gtilt { position: absolute; transform-style: preserve-3d; transform: rotateX(-17deg) rotateY(-21deg); }
+.gc { position: absolute; transform-style: preserve-3d; transition: transform 1.2s cubic-bezier(.45,.05,.3,1); }
+.gf { position: absolute; width: 96px; height: 96px; margin: -48px 0 0 -48px; background: #0b0b0a; border-radius: 7px; padding: 4px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; }
+.gf span { border-radius: 4px; background: var(--cx); }
+
+/* Étape 2 */
+.scene { flex: 1; min-height: 150px; perspective: 900px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; position: relative; }
+.cube { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.cubie { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; transform-style: preserve-3d; }
+.cf { position: absolute; inset: 0; background: #0b0b0a; border-radius: 6px; }
+.st { position: absolute; inset: 3.5px; border-radius: 7px; background: var(--cx); }
+.scene .link { position: absolute; right: 0; bottom: 0; }
+.now { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: center; }
+.now .mv { grid-row: span 3; font-family: var(--display); font-size: 58px; line-height: .95; min-width: 66px; text-align: center; color: var(--gold); }
+.now .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.now .what { font-weight: 600; font-size: 16px; }
+.now .turn { font-weight: 700; font-size: 16px; }
+.now .turn.twice { color: #1a1a1a; background: var(--gold); border-radius: 6px; padding: 1px 8px; justify-self: start; }
+.chips { display: flex; gap: 5px; overflow-x: auto; position: relative; padding: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; min-width: 38px; padding: 5px 4px; border-radius: 8px; border: 1px solid var(--line); background: transparent; font-weight: 700; font-size: 14px; text-align: center; }
+.chip.done { color: #6f6a5d; border-color: #2c2a25; }
+.chip.cur { background: var(--gold); border-color: var(--gold); color: #1a1a1a; }
+.controls { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.controls .primary { grid-column: 1 / -1; }
+.seg { display: grid; grid-template-columns: repeat(3, auto); border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 6px 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: #35322a; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i="h1">Solveur <span>3×3</span></h1>
+    <p id="stepLabel">Étape 1 sur 2 · Couleurs</p>
+  </header>
+
+  <section id="saisie">
+    <p class="how" data-i="how">Cube posé sur une table, vu du dessus. <b>Choisissez une couleur</b> puis <b>touchez les cases</b>, ou <b>scannez</b>.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Face à saisir"></div>
+    <p class="hold"><span id="faceHold"></span><small data-i="bands">Bande du bas : la face tournée vers vous.</small></p>
+    <div class="gridwrap">
+      <div class="facebox">
+        <span class="hint t" id="hT"></span><span class="hint l" id="hL"></span>
+        <div class="big" id="big"></div>
+        <span class="hint r" id="hR"></span><span class="hint b" id="hB"></span>
+      </div>
+    </div>
+    <div class="palette" id="palette" aria-label="Couleur à poser"></div>
+    <p class="msg" id="msg" role="alert"></p>
+    <div class="solverow">
+      <button class="btn strong" id="scanOpen" type="button" data-i="scan">Scanner</button>
+      <button class="btn primary" id="solve" type="button" data-i="solve">Résoudre</button>
+    </div>
+    <div class="linkrow">
+      <button class="link" id="clear" type="button" data-i="clear">Effacer tout</button>
+      <button class="link" id="example" type="button" data-i="example">Essayer avec un exemple</button>
+    </div>
+  </section>
+
+  <section id="scan" hidden>
+    <p class="hold"><span id="scanHold"></span><small id="scanStatus"></small></p>
+    <div class="tabs" id="scanTabs" aria-label="Face à scanner"></div>
+    <div class="gridwrap">
+      <div class="facebox">
+        <span class="hint t" id="sT"></span><span class="hint l" id="sL"></span>
+        <div class="cam" id="cam">
+          <video id="video" playsinline muted autoplay></video>
+          <img id="shot" alt="" hidden>
+          <div class="guide" id="guide"></div>
+          <span class="bar" id="bar"></span>
+          <div class="roll" aria-hidden="true"><div class="rollstage"><div class="rollbox" id="rollbox"></div></div></div>
+          <div class="gest" id="gest"><svg id="gArrow" viewBox="0 0 60 34" fill="none" stroke="#c9a227" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M54 24 Q32 2 9 18"/><path d="M8 4 L8 19 L23 20"/></svg><b id="gVerb"></b><small id="gKeep"></small></div>
+        </div>
+        <span class="hint r" id="sR"></span><span class="hint b" id="sB"></span>
+      </div>
+    </div>
+    <button class="btn primary" id="scanOk" type="button" data-i="scanOk">Valider cette face</button>
+    <div class="linkrow">
+      <button class="link" id="scanClose" type="button" data-i="scanClose">Terminer</button>
+      <button class="link" id="replay" type="button" data-i="replay">Revoir le geste</button>
+      <label class="link" id="photoLbl" hidden><span data-i="photo">Prendre une photo</span><input type="file" id="photo" accept="image/*" capture="environment" hidden></label>
+    </div>
+  </section>
+
+  <section id="resolution" hidden>
+    <p class="hold" data-i="hold2">Tenez le cube centre blanc en haut, centre vert face à vous.<small>Gardez cette position jusqu'au bout. « Horaire » se lit en regardant la face qui tourne.</small></p>
+    <div class="scene" id="scene" aria-label="Cube en 3D, faites glisser pour le tourner">
+      <div class="cube" id="cube"></div>
+      <button class="link" id="flip" type="button" data-i="flip">Voir l'autre côté</button>
+    </div>
+    <div class="now">
+      <span class="mv" id="mv"></span>
+      <span class="count" id="count"></span>
+      <span class="what" id="what"></span>
+      <span class="turn" id="turn"></span>
+    </div>
+    <div class="chips" id="chips" aria-label="Liste des coups"></div>
+    <div class="controls">
+      <button class="btn primary" id="play" type="button" data-i="play">▶ Résolution automatique</button>
+      <button class="btn" id="prev" type="button" data-i="prev">◀ Retour</button>
+      <button class="btn strong" id="next" type="button" data-i="next">Coup suivant ▶</button>
+    </div>
+    <div class="linkrow">
+      <div class="seg" id="speed" aria-label="Vitesse">
+        <button type="button" data-ms="1300" aria-pressed="true" data-i="slow">Lent</button>
+        <button type="button" data-ms="750" aria-pressed="false" data-i="normal">Normal</button>
+        <button type="button" data-ms="350" aria-pressed="false" data-i="fast">Rapide</button>
+      </div>
+      <button class="link" id="restart" type="button" data-i="restart">Début</button>
+      <button class="link" id="edit" type="button" data-i="edit">Modifier</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const Core = (() => {
+  // Faces : 0 U (haut), 1 R (droite), 2 F (devant), 3 D (bas), 4 L (gauche), 5 B (arrière)
+  const NORMALS = [[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]];
+  function facePos(f, r, c) {
+    switch (f) {
+      case 0: return [c-1, 1, r-1];
+      case 1: return [1, 1-r, 1-c];
+      case 2: return [c-1, 1-r, 1];
+      case 3: return [c-1, -1, 1-r];
+      case 4: return [-1, 1-r, c-1];
+      default: return [1-c, 1-r, -1];
+    }
+  }
+  const key = (p, n) => p.join(',') + '|' + n.join(',');
+  const STICKERS = [], IDX = {};
+  for (let f = 0; f < 6; f++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const i = f*9 + r*3 + c, pos = facePos(f, r, c);
+    STICKERS[i] = { pos, n: NORMALS[f] };
+    IDX[key(pos, NORMALS[f])] = i;
+  }
+  // quart de tour horaire autour de n (vu de l'extérieur)
+  function rot(n, v) {
+    const d = n[0]*v[0] + n[1]*v[1] + n[2]*v[2];
+    const cx = [n[1]*v[2]-n[2]*v[1], n[2]*v[0]-n[0]*v[2], n[0]*v[1]-n[1]*v[0]];
+    return [n[0]*d-cx[0], n[1]*d-cx[1], n[2]*d-cx[2]];
+  }
+  const FTO = [];
+  for (let f = 0; f < 6; f++) {
+    const n = NORMALS[f], to = [];
+    for (let i = 0; i < 54; i++) {
+      const s = STICKERS[i];
+      const inLayer = s.pos[0]*n[0] + s.pos[1]*n[1] + s.pos[2]*n[2] === 1;
+      to[i] = inLayer ? IDX[key(rot(n, s.pos), rot(n, s.n))] : i;
+    }
+    FTO[f] = to;
+  }
+  // coup m = face*3 + (0: horaire, 1: demi-tour, 2: anti-horaire)
+  function applyMove(fl, m) {
+    const to = FTO[(m/3)|0];
+    let cur = fl;
+    for (let k = 0; k <= m % 3; k++) {
+      const nx = new Array(54);
+      for (let i = 0; i < 54; i++) nx[to[i]] = cur[i];
+      cur = nx;
+    }
+    return cur;
+  }
+  const solved = () => { const a = []; for (let i = 0; i < 54; i++) a[i] = (i/9)|0; return a; };
+  const inverse = m => ((m/3)|0)*3 + (2 - m % 3);
+  const moveName = m => 'URFDLB'[(m/3)|0] + ['', '2', "'"][m % 3];
+
+  const CF = [[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]];
+  const EF = [[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]];
+  const fc = i => (i/9)|0;
+
+  function parity(p) {
+    let s = 0;
+    for (let i = 0; i < p.length; i++) for (let j = i+1; j < p.length; j++) if (p[i] > p[j]) s++;
+    return s & 1;
+  }
+
+  // Convertit 54 étiquettes en pièces ; lève {code, facelets} si l'état est impossible
+  function toCubie(fl) {
+    const cp = [], co = [], ep = [], eo = [];
+    const seenC = [], seenE = [];
+    for (let i = 0; i < 8; i++) {
+      let ori = -1;
+      for (let o = 0; o < 3; o++) { const col = fl[CF[i][o]]; if (col === 0 || col === 3) { ori = o; break; } }
+      let found = -1;
+      if (ori >= 0) {
+        const c0 = fl[CF[i][ori]], c1 = fl[CF[i][(ori+1)%3]], c2 = fl[CF[i][(ori+2)%3]];
+        for (let j = 0; j < 8; j++)
+          if (fc(CF[j][0]) === c0 && fc(CF[j][1]) === c1 && fc(CF[j][2]) === c2) { found = j; break; }
+      }
+      if (found < 0) throw { code: 'coin', facelets: CF[i] };
+      if (seenC[found]) throw { code: 'coin-double', facelets: CF[i].concat(seenC[found]) };
+      seenC[found] = CF[i];
+      cp[i] = found; co[i] = ori;
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = fl[EF[i][0]], b = fl[EF[i][1]];
+      let found = -1, o = 0;
+      for (let j = 0; j < 12; j++) {
+        if (fc(EF[j][0]) === a && fc(EF[j][1]) === b) { found = j; o = 0; break; }
+        if (fc(EF[j][0]) === b && fc(EF[j][1]) === a) { found = j; o = 1; break; }
+      }
+      if (found < 0) throw { code: 'arete', facelets: EF[i] };
+      if (seenE[found]) throw { code: 'arete-double', facelets: EF[i].concat(seenE[found]) };
+      seenE[found] = EF[i];
+      ep[i] = found; eo[i] = o;
+    }
+    if (co.reduce((s, x) => s + x, 0) % 3) throw { code: 'twist', facelets: [] };
+    if (eo.reduce((s, x) => s + x, 0) % 2) throw { code: 'flip', facelets: [] };
+    if (parity(cp) !== parity(ep)) throw { code: 'parite', facelets: [] };
+    return { cp, co, ep, eo };
+  }
+
+  // ---------- Solveur deux phases (Kociemba) ----------
+  let T = null;
+  const SLICE_SOLVED = 494;
+  const P2 = [0, 1, 2, 9, 10, 11, 4, 13, 7, 16];
+  const C = [];
+  for (let n = 0; n < 13; n++) { C[n] = [1]; for (let k = 1; k <= 4; k++) C[n][k] = n ? (C[n-1][k-1] + (C[n-1][k] || 0)) : 0; }
+
+  function mul(a, m) {
+    const r = { cp: [], co: [], ep: [], eo: [] };
+    for (let i = 0; i < 8; i++) { r.cp[i] = a.cp[m.cp[i]]; r.co[i] = (a.co[m.cp[i]] + m.co[i]) % 3; }
+    for (let i = 0; i < 12; i++) { r.ep[i] = a.ep[m.ep[i]]; r.eo[i] = (a.eo[m.ep[i]] + m.eo[i]) % 2; }
+    return r;
+  }
+  function encPerm(p, n) {
+    let x = 0;
+    for (let i = 0; i < n; i++) { let c = 0; for (let j = i+1; j < n; j++) if (p[j] < p[i]) c++; x = x*(n-i) + c; }
+    return x;
+  }
+  function decPerm(x, n) {
+    const code = [], p = [], pool = [];
+    for (let i = n-1; i >= 0; i--) { code[i] = x % (n-i); x = (x / (n-i)) | 0; }
+    for (let i = 0; i < n; i++) pool.push(i);
+    for (let i = 0; i < n; i++) p[i] = pool.splice(code[i], 1)[0];
+    return p;
+  }
+  const getTwist = co => { let t = 0; for (let i = 0; i < 7; i++) t = t*3 + co[i]; return t; };
+  const getFlip = eo => { let t = 0; for (let i = 0; i < 11; i++) t = t*2 + eo[i]; return t; };
+  function getSlice(ep) {
+    let idx = 0, k = 0;
+    for (let i = 0; i < 12; i++) if (ep[i] >= 8) { idx += C[i][k+1] || 0; k++; }
+    return idx;
+  }
+  const getSPerm = ep => encPerm([ep[8]-8, ep[9]-8, ep[10]-8, ep[11]-8], 4);
+
+  function bfs(N, start, nMoves, next) {
+    const d = new Int8Array(N).fill(-1), q = new Int32Array(N);
+    let h = 0, t = 0;
+    d[start] = 0; q[t++] = start;
+    while (h < t) {
+      const x = q[h++], dx = d[x] + 1;
+      for (let m = 0; m < nMoves; m++) { const y = next(x, m); if (d[y] < 0) { d[y] = dx; q[t++] = y; } }
+    }
+    return d;
+  }
+
+  function init() {
+    if (T) return;
+    const MC = [];
+    for (let m = 0; m < 18; m++) MC[m] = toCubie(applyMove(solved(), m));
+    const twistM = new Int16Array(2187*18), flipM = new Int16Array(2048*18), sliceM = new Int16Array(495*18);
+    for (let t = 0; t < 2187; t++) {
+      const co = []; let x = t, s = 0;
+      for (let i = 6; i >= 0; i--) { co[i] = x % 3; s += co[i]; x = (x/3)|0; }
+      co[7] = (3 - s % 3) % 3;
+      for (let m = 0; m < 18; m++) { const r = []; for (let i = 0; i < 8; i++) r[i] = (co[MC[m].cp[i]] + MC[m].co[i]) % 3; twistM[t*18+m] = getTwist(r); }
+    }
+    for (let t = 0; t < 2048; t++) {
+      const eo = []; let x = t, s = 0;
+      for (let i = 10; i >= 0; i--) { eo[i] = x & 1; s += eo[i]; x >>= 1; }
+      eo[11] = s & 1;
+      for (let m = 0; m < 18; m++) { const r = []; for (let i = 0; i < 12; i++) r[i] = (eo[MC[m].ep[i]] + MC[m].eo[i]) % 2; flipM[t*18+m] = getFlip(r); }
+    }
+    for (let t = 0; t < 495; t++) {
+      const occ = new Array(12).fill(0); let x = t;
+      for (let j = 3; j >= 0; j--) { let p = 11; while ((C[p][j+1] || 0) > x) p--; occ[p] = 1; x -= C[p][j+1] || 0; }
+      const ep = []; let a = 0, b = 8;
+      for (let i = 0; i < 12; i++) ep[i] = occ[i] ? b++ : a++;
+      for (let m = 0; m < 18; m++) { const r = []; for (let i = 0; i < 12; i++) r[i] = ep[MC[m].ep[i]]; sliceM[t*18+m] = getSlice(r); }
+    }
+    const cpM = new Uint16Array(40320*10), epM = new Uint16Array(40320*10), spM = new Uint8Array(24*10);
+    for (let t = 0; t < 40320; t++) {
+      const p = decPerm(t, 8), r = [];
+      for (let k = 0; k < 10; k++) {
+        const mc = MC[P2[k]];
+        for (let i = 0; i < 8; i++) r[i] = p[mc.cp[i]];
+        cpM[t*10+k] = encPerm(r, 8);
+        for (let i = 0; i < 8; i++) r[i] = p[mc.ep[i]];
+        epM[t*10+k] = encPerm(r, 8);
+      }
+    }
+    for (let t = 0; t < 24; t++) {
+      const p = decPerm(t, 4), r = [];
+      for (let k = 0; k < 10; k++) { const mc = MC[P2[k]]; for (let i = 0; i < 4; i++) r[i] = p[mc.ep[8+i]-8]; spM[t*10+k] = encPerm(r, 4); }
+    }
+    const prTS = bfs(495*2187, SLICE_SOLVED*2187, 18, (x, m) => { const s = (x/2187)|0, t = x % 2187; return sliceM[s*18+m]*2187 + twistM[t*18+m]; });
+    const prFS = bfs(495*2048, SLICE_SOLVED*2048, 18, (x, m) => { const s = x >> 11, t = x & 2047; return sliceM[s*18+m]*2048 + flipM[t*18+m]; });
+    const prCS = bfs(24*40320, 0, 10, (x, k) => { const s = (x/40320)|0, t = x % 40320; return spM[s*10+k]*40320 + cpM[t*10+k]; });
+    const prES = bfs(24*40320, 0, 10, (x, k) => { const s = (x/40320)|0, t = x % 40320; return spM[s*10+k]*40320 + epM[t*10+k]; });
+    T = { MC, twistM, flipM, sliceM, cpM, epM, spM, prTS, prFS, prCS, prES };
+  }
+
+  // Renvoie la liste des coups (au plus 30)
+  function solve(fl, budgetMs) {
+    init();
+    const cube = toCubie(fl);
+    const { MC, twistM, flipM, sliceM, cpM, epM, spM, prTS, prFS, prCS, prES } = T;
+    const t0 = Date.now(), budget = budgetMs || 900, STOP = {};
+    let best = null, bestLen = 31, nodes = 0, d1 = 0;
+    const path = [], path2 = [];
+
+    function p2(cp, ep, sp, togo, last, depth) {
+      if (togo === 0) return cp === 0 && ep === 0 && sp === 0;
+      for (let k = 0; k < 10; k++) {
+        const m = P2[k], f = (m/3)|0;
+        if (f === last || f + 3 === last) continue;
+        const ncp = cpM[cp*10+k], nep = epM[ep*10+k], nsp = spM[sp*10+k];
+        if (prCS[nsp*40320+ncp] >= togo || prES[nsp*40320+nep] >= togo) continue;
+        path2[depth] = m;
+        if (p2(ncp, nep, nsp, togo-1, f, depth+1)) return true;
+      }
+      return false;
+    }
+    function tryPhase2(last) {
+      const maxD2 = Math.min(10, bestLen - 1 - d1);
+      if (maxD2 < 0) return;
+      let c = cube;
+      for (let i = 0; i < d1; i++) c = mul(c, MC[path[i]]);
+      const cp = encPerm(c.cp, 8), ep = encPerm(c.ep.slice(0, 8), 8), sp = getSPerm(c.ep);
+      const h = Math.max(prCS[sp*40320+cp], prES[sp*40320+ep]);
+      for (let d2 = h; d2 <= maxD2; d2++) {
+        if (p2(cp, ep, sp, d2, last, 0)) {
+          best = path.slice(0, d1).concat(path2.slice(0, d2));
+          bestLen = d1 + d2;
+          return;
+        }
+      }
+    }
+    function p1(tw, fl2, sl, togo, last) {
+      if (togo === 0) {
+        if (tw === 0 && fl2 === 0 && sl === SLICE_SOLVED) {
+          if (d1 > 0) { const lm = path[d1-1], lf = (lm/3)|0; if (lf === 0 || lf === 3 || lm % 3 === 1) return; }
+          tryPhase2(last);
+        }
+        return;
+      }
+      if ((++nodes & 4095) === 0 && best && Date.now() - t0 > budget) throw STOP;
+      for (let m = 0; m < 18; m++) {
+        const f = (m/3)|0;
+        if (f === last || f + 3 === last) continue;
+        const ntw = twistM[tw*18+m], nfl = flipM[fl2*18+m], nsl = sliceM[sl*18+m];
+        if (prTS[nsl*2187+ntw] >= togo || prFS[nsl*2048+nfl] >= togo) continue;
+        path[d1-togo] = m;
+        p1(ntw, nfl, nsl, togo-1, f);
+        if (d1 >= bestLen) return;
+      }
+    }
+    const tw0 = getTwist(cube.co), fl0 = getFlip(cube.eo), sl0 = getSlice(cube.ep);
+    try {
+      for (d1 = 0; d1 < bestLen && d1 <= 20; d1++) {
+        if (bestLen <= 19) break;
+        p1(tw0, fl0, sl0, d1, -1);
+        if (bestLen === 0) break;
+      }
+    } catch (e) { if (e !== STOP) throw e; }
+    return best;
+  }
+
+  function scramble(n) {
+    let fl = solved(), last = -1;
+    for (let i = 0; i < (n || 25); i++) {
+      let f; do { f = (Math.random()*6)|0; } while (f === last);
+      last = f; fl = applyMove(fl, f*3 + ((Math.random()*3)|0));
+    }
+    return fl;
+  }
+
+  // ---------- Correcteur : coin tourné / arête retournée ----------
+  function analyze(fl) {
+    const cp = [], co = [], ep = [], eo = [], seenC = [], seenE = [];
+    for (let i = 0; i < 8; i++) {
+      let ori = -1;
+      for (let o = 0; o < 3; o++) { const col = fl[CF[i][o]]; if (col === 0 || col === 3) { ori = o; break; } }
+      let found = -1;
+      if (ori >= 0) {
+        const c0 = fl[CF[i][ori]], c1 = fl[CF[i][(ori+1)%3]], c2 = fl[CF[i][(ori+2)%3]];
+        for (let j = 0; j < 8; j++) if (fc(CF[j][0]) === c0 && fc(CF[j][1]) === c1 && fc(CF[j][2]) === c2) { found = j; break; }
+      }
+      if (found < 0) return { error: 'coin', facelets: CF[i] };
+      if (seenC[found]) return { error: 'coin-double', facelets: CF[i].concat(seenC[found]) };
+      seenC[found] = CF[i]; cp[i] = found; co[i] = ori;
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = fl[EF[i][0]], b = fl[EF[i][1]];
+      let found = -1, o = 0;
+      for (let j = 0; j < 12; j++) {
+        if (fc(EF[j][0]) === a && fc(EF[j][1]) === b) { found = j; o = 0; break; }
+        if (fc(EF[j][0]) === b && fc(EF[j][1]) === a) { found = j; o = 1; break; }
+      }
+      if (found < 0) return { error: 'arete', facelets: EF[i] };
+      if (seenE[found]) return { error: 'arete-double', facelets: EF[i].concat(seenE[found]) };
+      seenE[found] = EF[i]; ep[i] = found; eo[i] = o;
+    }
+    const res = { twist: null, flip: null, parity: parity(cp) !== parity(ep) };
+    const s = co.reduce((a, x) => a + x, 0) % 3;
+    if (s) {
+      const d = (3 - s) % 3;                      // 1 : un tiers de tour horaire ; 2 : un tiers anti-horaire
+      let slot = -1, exact = true;
+      for (let i = 0; i < 8; i++) if (cp[i] === i && co[i] && (co[i] + d) % 3 === 0) { slot = i; break; }
+      if (slot < 0) { exact = false; slot = 0; }  // cube mélangé : n'importe quel coin convient
+      res.twist = { slot, dir: d, exact, facelets: CF[slot] };
+    }
+    if (eo.reduce((a, x) => a + x, 0) % 2) {
+      let slot = -1, exact = true;
+      for (let i = 0; i < 12; i++) if (ep[i] === i && eo[i]) { slot = i; break; }
+      if (slot < 0) { exact = false; slot = 1; }
+      res.flip = { slot, exact, facelets: EF[slot] };
+    }
+    return res;
+  }
+  // exemple : cube résolu avec un coin tourné au hasard
+  function twistedExample() {
+    const fl = solved(), i = (Math.random()*8)|0, d = 1 + ((Math.random()*2)|0), f = CF[i];
+    const cols = f.map(k => fl[k]);
+    for (let k = 0; k < 3; k++) fl[f[(k + d) % 3]] = cols[k];
+    return fl;
+  }
+
+  return { analyze, twistedExample, NORMALS, STICKERS, IDX, key, applyMove, solved, inverse, moveName, toCubie, init, solve, scramble };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+
+</script>
+<script>
+/* Langue : ?lang=fr|en|de (transmise par l'appli) */
+window.SV_LANG = (function(){ try{ var l=new URLSearchParams(location.search).get('lang'); return (l==='en'||l==='de')?l:'fr'; }catch(e){ return 'fr'; } })();
+window.SV_I = {"fr": {"title": "Correcteur de coin", "h1": "Correcteur <span>de coin</span>", "step1": "Scannez ou coloriez les 6 faces", "stepScan": "Scan des 6 faces", "step2": "Étape 2 sur 2 · {n} coups", "how": "Cube posé sur une table, vu du dessus. <b>Choisissez une couleur</b> puis <b>touchez les cases</b>, ou <b>scannez</b>.", "bands": "Bande du bas : la face tournée vers vous.", "scan": "Scanner", "solve": "Trouver le coin", "computing": "Analyse…", "clear": "Effacer tout", "example": "Essayer avec un coin tourné", "scanOk": "Valider cette face", "scanClose": "Terminer", "replay": "Revoir le geste", "photo": "Prendre une photo", "hold2": "Tenez le cube centre blanc en haut, centre vert face à vous.<small>Gardez cette position jusqu'au bout. « Horaire » se lit en regardant la face qui tourne.</small>", "flip": "Voir l'autre côté", "play": "▶ Résolution automatique", "pause": "❚❚ Pause", "prev": "◀ Retour", "next": "Coup suivant ▶", "slow": "Lent", "normal": "Normal", "fast": "Rapide", "restart": "Début", "edit": "Modifier", "color": ["blanc", "rouge", "vert", "jaune", "orange", "bleu"], "face": ["Haut", "Droite", "Devant", "Bas", "Gauche", "Arrière"], "hold": {"0": "Posez le cube sur la table : blanc dessus, vert côté vous.", "5": "Basculez le cube vers vous : bleu dessus, blanc côté vous.", "3": "Basculez encore vers vous : jaune dessus, bleu côté vous.", "2": "Basculez encore vers vous : vert dessus, jaune côté vous.", "1": "Basculez vers la gauche : rouge dessus, jaune côté vous.", "4": "Basculez 2 fois vers la droite : orange dessus, jaune côté vous."}, "geste": {"0": ["Cube posé, blanc dessus", "Vert côté vous"], "5": ["Basculez le cube vers vous", "Bleu dessus, blanc côté vous"], "3": ["Basculez encore vers vous", "Jaune dessus, bleu côté vous"], "2": ["Basculez encore vers vous", "Vert dessus, jaune côté vous"], "1": ["Basculez vers la gauche", "Rouge dessus, jaune côté vous"], "4": ["Basculez 2 fois vers la droite", "Orange dessus, jaune côté vous"]}, "centreTop": "Centre {c} dessus", "putFace": "Posez le cube avec cette face dessus.", "stillShow": "Vous montrez encore la face à centre {a}. Il faut le centre {b}.", "approach": "Approchez le téléphone et alignez les cases sur la grille.", "uniform": "Face unie : touchez Valider si c'est correct.", "dontMove": "Ne bougez plus…", "holdStill": "Tenez le téléphone immobile au-dessus du cube.", "savedPhoto": "Face enregistrée. Basculez le cube, puis photographiez la face du dessus.", "savedLive": "Face enregistrée. Basculez le cube comme sur l'animation.", "scanDone": "Scan terminé. Vérifiez chaque face, corrigez au doigt si besoin, puis touchez Trouver le coin.", "noLive": "Caméra en direct indisponible ici. Photographiez chaque face du dessus, bien centrée et en gros plan.", "checkPhoto": "Vérifiez les pastilles de couleur, puis validez ou reprenez la photo.", "flatPhone": "Téléphone à plat au-dessus du cube, la face du dessus dans la grille.", "center": "Centre {c}", "cell": "Case {i} : {c}", "empty": "vide", "err": {"coin": "Ce coin porte trois couleurs qui ne vont pas ensemble (cases entourées en rouge).", "coin-double": "Le même coin apparaît deux fois (cases entourées en rouge).", "arete": "Cette arête porte deux couleurs qui ne vont pas ensemble (cases entourées en rouge).", "arete-double": "La même arête apparaît deux fois (cases entourées en rouge).", "twist": "Un coin est pivoté sur lui-même : cube impossible à résoudre tel quel. Vérifiez la saisie des coins.", "flip": "Une arête est retournée : cube impossible à résoudre tel quel. Vérifiez la saisie des arêtes.", "parite": "Deux pièces sont échangées : cube impossible à résoudre tel quel. Vérifiez la saisie."}, "left1": "Il reste 1 case à colorier.", "leftN": "Il reste {n} cases à colorier.", "nine": "Chaque couleur doit apparaître 9 fois. Ici : ", "bad": "Ce cube ne peut pas être résolu. Vérifiez la saisie.", "solved": "Ce cube est déjà résolu.", "faceTxt": ["Face du haut (blanche)", "Face de droite (rouge)", "Face de devant (verte)", "Face du bas (jaune)", "Face de gauche (orange)", "Face arrière (bleue)"], "turnTxt": ["1 quart de tour, sens horaire ↻", "Tournez 2 fois (demi-tour)", "1 quart de tour, sens inverse ↺"], "goto": "Aller au coup {n}", "played": "{n} coups joués", "done": "Cube résolu", "moveOf": "Coup {i} sur {n}", "twice": "Tournez 2 fois : {k} quart de tour", "first": "1er", "second": "2e"}, "en": {"title": "Twisted corner fixer", "h1": "Corner <span>fixer</span>", "step1": "Scan or colour the 6 faces", "stepScan": "Scanning the 6 faces", "step2": "Step 2 of 2 · {n} moves", "how": "Cube on a table, seen from above. <b>Pick a colour</b> then <b>tap the squares</b>, or <b>scan</b>.", "bands": "Bottom strip: the face turned towards you.", "scan": "Scan", "solve": "Find the corner", "computing": "Checking…", "clear": "Clear all", "example": "Try with a twisted corner", "scanOk": "Confirm this face", "scanClose": "Finish", "replay": "Show the move again", "photo": "Take a photo", "hold2": "Hold the cube with the white centre on top and the green centre facing you.<small>Keep this position until the end. “Clockwise” means as you look at the face that turns.</small>", "flip": "See the other side", "play": "▶ Auto solve", "pause": "❚❚ Pause", "prev": "◀ Back", "next": "Next move ▶", "slow": "Slow", "normal": "Normal", "fast": "Fast", "restart": "Start", "edit": "Edit", "color": ["white", "red", "green", "yellow", "orange", "blue"], "face": ["Up", "Right", "Front", "Down", "Left", "Back"], "hold": {"0": "Put the cube on the table: white on top, green facing you.", "5": "Tip the cube towards you: blue on top, white facing you.", "3": "Tip it towards you again: yellow on top, blue facing you.", "2": "Tip it towards you again: green on top, yellow facing you.", "1": "Tip it to the left: red on top, yellow facing you.", "4": "Tip it twice to the right: orange on top, yellow facing you."}, "geste": {"0": ["Cube on the table, white on top", "Green facing you"], "5": ["Tip the cube towards you", "Blue on top, white facing you"], "3": ["Tip it towards you again", "Yellow on top, blue facing you"], "2": ["Tip it towards you again", "Green on top, yellow facing you"], "1": ["Tip it to the left", "Red on top, yellow facing you"], "4": ["Tip it twice to the right", "Orange on top, yellow facing you"]}, "centreTop": "{c} centre on top", "putFace": "Put the cube down with this face on top.", "stillShow": "You're still showing the face with the {a} centre. It needs the {b} centre.", "approach": "Bring the phone closer and line up the squares with the grid.", "uniform": "Single-colour face: tap Confirm if it's right.", "dontMove": "Don't move…", "holdStill": "Hold the phone still above the cube.", "savedPhoto": "Face saved. Tip the cube, then take a photo of the top face.", "savedLive": "Face saved. Tip the cube as shown in the animation.", "scanDone": "Scan finished. Check each face, fix with your finger if needed, then tap Find the corner.", "noLive": "Live camera isn't available here. Take a photo of each top face, centred and close up.", "checkPhoto": "Check the colour dots, then confirm or retake the photo.", "flatPhone": "Phone flat above the cube, with the top face inside the grid.", "center": "{c} centre", "cell": "Square {i}: {c}", "empty": "empty", "err": {"coin": "This corner has three colours that don't go together (squares circled in red).", "coin-double": "The same corner appears twice (squares circled in red).", "arete": "This edge has two colours that don't go together (squares circled in red).", "arete-double": "The same edge appears twice (squares circled in red).", "twist": "A corner is twisted in place: this cube can't be solved as it is. Check the corners you entered.", "flip": "An edge is flipped: this cube can't be solved as it is. Check the edges you entered.", "parite": "Two pieces are swapped: this cube can't be solved as it is. Check what you entered."}, "left1": "1 square left to colour.", "leftN": "{n} squares left to colour.", "nine": "Each colour must appear 9 times. Here: ", "bad": "This cube can't be solved. Check what you entered.", "solved": "This cube is already solved.", "faceTxt": ["Top face (white)", "Right face (red)", "Front face (green)", "Bottom face (yellow)", "Left face (orange)", "Back face (blue)"], "turnTxt": ["1 quarter turn, clockwise ↻", "Turn twice (half turn)", "1 quarter turn, anticlockwise ↺"], "goto": "Go to move {n}", "played": "{n} moves played", "done": "Cube solved", "moveOf": "Move {i} of {n}", "twice": "Turn twice: {k} quarter turn", "first": "1st", "second": "2nd"}, "de": {"title": "Verdrehte Ecke finden", "h1": "Ecken-<span>Finder</span>", "step1": "Scanne oder färbe die 6 Seiten", "stepScan": "Scan der 6 Seiten", "step2": "Schritt 2 von 2 · {n} Züge", "how": "Würfel auf einem Tisch, von oben gesehen. <b>Wähle eine Farbe</b> und <b>tippe auf die Felder</b>, oder <b>scanne</b>.", "bands": "Unterer Streifen: die Seite, die zu dir zeigt.", "scan": "Scannen", "solve": "Ecke finden", "computing": "Wird geprüft…", "clear": "Alles löschen", "example": "Mit verdrehter Ecke testen", "scanOk": "Diese Seite bestätigen", "scanClose": "Fertig", "replay": "Bewegung nochmal zeigen", "photo": "Foto aufnehmen", "hold2": "Halte den Würfel mit dem weißen Mittelstein oben und dem grünen Mittelstein zu dir.<small>Behalte diese Haltung bis zum Ende. „Im Uhrzeigersinn“ gilt, wenn du auf die Seite schaust, die sich dreht.</small>", "flip": "Andere Seite ansehen", "play": "▶ Automatisch lösen", "pause": "❚❚ Pause", "prev": "◀ Zurück", "next": "Nächster Zug ▶", "slow": "Langsam", "normal": "Normal", "fast": "Schnell", "restart": "Anfang", "edit": "Ändern", "color": ["weiß", "rot", "grün", "gelb", "orange", "blau"], "face": ["Oben", "Rechts", "Vorne", "Unten", "Links", "Hinten"], "hold": {"0": "Leg den Würfel auf den Tisch: Weiß oben, Grün zu dir.", "5": "Kipp den Würfel zu dir: Blau oben, Weiß zu dir.", "3": "Kipp ihn nochmal zu dir: Gelb oben, Blau zu dir.", "2": "Kipp ihn nochmal zu dir: Grün oben, Gelb zu dir.", "1": "Kipp ihn nach links: Rot oben, Gelb zu dir.", "4": "Kipp ihn 2-mal nach rechts: Orange oben, Gelb zu dir."}, "geste": {"0": ["Würfel liegt, Weiß oben", "Grün zu dir"], "5": ["Kipp den Würfel zu dir", "Blau oben, Weiß zu dir"], "3": ["Kipp ihn nochmal zu dir", "Gelb oben, Blau zu dir"], "2": ["Kipp ihn nochmal zu dir", "Grün oben, Gelb zu dir"], "1": ["Kipp ihn nach links", "Rot oben, Gelb zu dir"], "4": ["Kipp ihn 2-mal nach rechts", "Orange oben, Gelb zu dir"]}, "centreTop": "Mittelstein {c} oben", "putFace": "Leg den Würfel mit dieser Seite nach oben.", "stillShow": "Du zeigst noch die Seite mit dem Mittelstein {a}. Gebraucht wird der Mittelstein {b}.", "approach": "Geh mit dem Handy näher heran und richte die Felder am Raster aus.", "uniform": "Einfarbige Seite: Tippe auf Bestätigen, wenn es stimmt.", "dontMove": "Nicht bewegen…", "holdStill": "Halte das Handy ruhig über den Würfel.", "savedPhoto": "Seite gespeichert. Kipp den Würfel und fotografiere dann die obere Seite.", "savedLive": "Seite gespeichert. Kipp den Würfel wie in der Animation.", "scanDone": "Scan fertig. Prüfe jede Seite, korrigiere bei Bedarf mit dem Finger und tippe dann auf Ecke finden.", "noLive": "Live-Kamera ist hier nicht verfügbar. Fotografiere jede obere Seite, mittig und aus der Nähe.", "checkPhoto": "Prüfe die Farbpunkte und bestätige dann oder mach das Foto neu.", "flatPhone": "Handy flach über dem Würfel, die obere Seite im Raster.", "center": "Mittelstein {c}", "cell": "Feld {i}: {c}", "empty": "leer", "err": {"coin": "Diese Ecke hat drei Farben, die nicht zusammenpassen (rot umrandete Felder).", "coin-double": "Dieselbe Ecke kommt zweimal vor (rot umrandete Felder).", "arete": "Diese Kante hat zwei Farben, die nicht zusammenpassen (rot umrandete Felder).", "arete-double": "Dieselbe Kante kommt zweimal vor (rot umrandete Felder).", "twist": "Eine Ecke ist in sich verdreht: So kann der Würfel nicht gelöst werden. Prüfe die eingegebenen Ecken.", "flip": "Eine Kante ist umgedreht: So kann der Würfel nicht gelöst werden. Prüfe die eingegebenen Kanten.", "parite": "Zwei Steine sind vertauscht: So kann der Würfel nicht gelöst werden. Prüfe deine Eingabe."}, "left1": "Noch 1 Feld zu färben.", "leftN": "Noch {n} Felder zu färben.", "nine": "Jede Farbe muss 9-mal vorkommen. Hier: ", "bad": "Dieser Würfel kann nicht gelöst werden. Prüfe deine Eingabe.", "solved": "Dieser Würfel ist schon gelöst.", "faceTxt": ["Obere Seite (weiß)", "Rechte Seite (rot)", "Vordere Seite (grün)", "Untere Seite (gelb)", "Linke Seite (orange)", "Hintere Seite (blau)"], "turnTxt": ["1 Vierteldrehung im Uhrzeigersinn ↻", "2-mal drehen (halbe Drehung)", "1 Vierteldrehung gegen den Uhrzeigersinn ↺"], "goto": "Zu Zug {n}", "played": "{n} Züge gespielt", "done": "Würfel gelöst", "moveOf": "Zug {i} von {n}", "twice": "2-mal drehen: {k} Vierteldrehung", "first": "1.", "second": "2."}}[window.SV_LANG];
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const T = window.SV_I, fmt = (s,o) => s.replace(/\{(\w)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);
+  document.documentElement.lang = window.SV_LANG; document.title = T.title;
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[el.getAttribute('data-i')]; if(v) el.innerHTML = v; });
+  $('stepLabel').textContent = T.step1;
+  const COLOR = T.color;
+  const FACE = T.face;
+  const ORDER = [0, 5, 3, 2, 1, 4]; // cube posé sur la table : même parcours pour la saisie au doigt et le scan
+  const NEIGH = { 0: [5, 2, 4, 1], 5: [3, 0, 4, 1], 3: [2, 5, 4, 1], 2: [0, 3, 4, 1], 1: [0, 3, 2, 5], 4: [0, 3, 5, 2] }; // loin, côté vous, gauche, droite
+  // Cube posé sur la table, regardé du dessus. On bascule le cube pour amener chaque face dessus.
+  const HOLD = T.hold;
+  const SORDER = ORDER, SNEIGH = NEIGH, SHOLD = HOLD;
+  // vue du dessus, la face bleue apparaît tournée d'un demi-tour : case i de la grille -> étiquette du cube
+  const cellIdx = (f, i) => f*9 + (f === 5 ? 8 - i : i);
+  // geste pour arriver à chaque face en suivant l'ordre : [flèche, consigne, repère]
+  const GESTE = { 0:['',...T.geste[0]], 5:['down',...T.geste[5]], 3:['down',...T.geste[3]], 2:['down',...T.geste[2]], 1:['left',...T.geste[1]], 4:['right',...T.geste[4]] };
+
+
+  const css = c => c < 0 ? 'var(--cx)' : `var(--c${c})`;
+
+  const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Étape 1 : saisie ----------
+  let fl, curFace = 0, curColor = 1, errs = [], advance = null;
+  const blank = () => { const a = new Array(54).fill(-1); for (let f = 0; f < 6; f++) a[f*9+4] = f; return a; };
+  const isFull = f => { for (let i = 0; i < 9; i++) if (fl[f*9+i] < 0) return false; return true; };
+
+  const tabs = $('tabs'), big = $('big'), palette = $('palette');
+  const tabEls = [], bigEls = [], swEls = [];
+  ORDER.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab');
+    b.innerHTML = `<i style="background:${css(f)}"></i>${COLOR[f][0].toUpperCase() + COLOR[f].slice(1)}`;
+    b.onclick = () => { clearTimeout(advance); curFace = f; render(); };
+    tabs.append(b); tabEls[f] = b;
+  });
+  for (let i = 0; i < 9; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.onclick = () => {
+      if (i === 4) return;
+      const k = cellIdx(curFace, i), wasFull = isFull(curFace);
+      fl[k] = fl[k] === curColor ? -1 : curColor;
+      errs = []; $('msg').textContent = '';
+      render();
+      clearTimeout(advance);
+      if (!wasFull && isFull(curFace)) {
+        const from = ORDER.indexOf(curFace);
+        for (let d = 1; d < 6; d++) {
+          const f = ORDER[(from + d) % 6];
+          if (!isFull(f)) { advance = setTimeout(() => { curFace = f; render(); }, 450); break; }
+        }
+      }
+    };
+    big.append(b); bigEls.push(b);
+  }
+  for (let c = 0; c < 6; c++) {
+    const b = document.createElement('button');
+    b.className = 'sw'; b.type = 'button'; b.style.backgroundColor = css(c);
+    b.onclick = () => { curColor = c; render(); };
+    palette.append(b); swEls.push(b);
+  }
+
+  function render() {
+    const counts = [0, 0, 0, 0, 0, 0];
+    fl.forEach(c => { if (c >= 0) counts[c]++; });
+    ORDER.forEach(f => {
+      tabEls[f].setAttribute('aria-selected', f === curFace);
+      tabEls[f].className = 'tab' + (isFull(f) ? ' full' : '') + (errs.some(k => ((k/9)|0) === f) ? ' bad' : '');
+    });
+    $('faceHold').textContent = HOLD[curFace];
+    const n = NEIGH[curFace];
+    $('hT').style.background = css(n[0]); $('hB').style.background = css(n[1]);
+    $('hL').style.background = css(n[2]); $('hR').style.background = css(n[3]);
+    bigEls.forEach((b, i) => {
+      const k = cellIdx(curFace, i), c = fl[k];
+      b.style.background = css(c);
+      b.className = 'cell' + (c < 0 ? ' unset' : '') + (i === 4 ? ' center' : '') + (errs.includes(k) ? ' err' : '');
+      b.setAttribute('aria-label', i === 4 ? fmt(T.center,{c:COLOR[curFace]}) : fmt(T.cell,{i:i+1,c:c < 0 ? T.empty : COLOR[c]}));
+    });
+    swEls.forEach((b, c) => {
+      b.setAttribute('aria-pressed', c === curColor);
+      const left = 9 - counts[c];
+      b.textContent = left;
+      b.classList.toggle('over', left < 0);
+      b.setAttribute('aria-label', `${COLOR[c]}, reste ${left}`);
+    });
+  }
+
+  $('clear').onclick = () => { clearTimeout(advance); raw = {}; fl = blank(); errs = []; curFace = 0; $('msg').textContent = ''; render(); };
+  $('example').onclick = () => { clearTimeout(advance); fl = Core.twistedExample(); errs = []; $('msg').textContent = ''; render(); };
+
+  const ERR = T.err;
+  function fail(text, facelets, face) {
+    errs = facelets || [];
+    $('msg').className = 'msg';
+    $('msg').textContent = text;
+    if (errs.length) curFace = (errs[0]/9)|0;
+    if (face !== undefined) curFace = face;
+    render();
+  }
+  $('solve').onclick = () => {
+    clearTimeout(advance);
+    const empty = fl.filter(c => c < 0).length;
+    if (empty) return fail(empty === 1 ? T.left1 : fmt(T.leftN,{n:empty}), [], ORDER.find(f => !isFull(f)));
+    const counts = [0, 0, 0, 0, 0, 0];
+    fl.forEach(c => counts[c]++);
+    const wrong = counts.map((n, c) => n !== 9 ? `${COLOR[c]} ${n} fois` : '').filter(Boolean);
+    if (wrong.length) return fail(T.nine + wrong.join(', ') + '.');
+    const r = Core.analyze(fl);
+    if (r.error) return fail(ERR[r.error] || T.bad, r.facelets);
+    const M = {
+      fr:{ fem:['blanche','rouge','verte','jaune','orange','bleue'], and:' et ',
+        cw:'dans le sens des aiguilles d\'une montre ↻', ccw:'dans le sens inverse des aiguilles d\'une montre ↺',
+        tExact:'🔄 <b>Coin à tourner :</b> le coin entre les faces {f} (cases entourées).',
+        tAny:'🔄 <b>Un coin est tourné</b>, mais le cube est mélangé : on ne peut pas savoir lequel. Pas grave, corriger <b>n\'importe quel coin</b> suffit. Le plus simple : le coin entre les faces {f} (cases entourées).',
+        tHow:'<br>Tourne-le d\'<b>un tiers de tour {s}</b>, en regardant ce coin de face.',
+        fExact:'↔️ <b>Arête retournée :</b> l\'arête entre les faces {f}. Retourne-la sur elle-même.',
+        fAny:'↔️ <b>Une arête est retournée.</b> Le cube est mélangé : retourne n\'importe quelle arête, par exemple celle entre les faces {f}.',
+        par:'🔀 <b>Deux pièces sont échangées</b> (souvent après un démontage). Il faut démonter et échanger deux arêtes ou deux coins.',
+        ok:'✅ <b>Aucun coin à tourner.</b> Ton cube peut être résolu tel quel.',
+        tip:'Pour tourner un coin : pince-le entre deux doigts et fais-le pivoter sur lui-même jusqu\'au déclic. Puis rescanne pour vérifier.' },
+      en:{ fem:['white','red','green','yellow','orange','blue'], and:' and ',
+        cw:'clockwise ↻', ccw:'anticlockwise ↺',
+        tExact:'🔄 <b>Corner to twist:</b> the corner between the {f} faces (circled squares).',
+        tAny:'🔄 <b>A corner is twisted</b>, but the cube is scrambled, so we can\'t tell which one. No problem: fixing <b>any corner</b> works. Easiest: the corner between the {f} faces (circled squares).',
+        tHow:'<br>Twist it <b>one third of a turn {s}</b>, looking straight at that corner.',
+        fExact:'↔️ <b>Flipped edge:</b> the edge between the {f} faces. Flip it over.',
+        fAny:'↔️ <b>An edge is flipped.</b> The cube is scrambled: flip any edge, for example the one between the {f} faces.',
+        par:'🔀 <b>Two pieces are swapped</b> (often after taking the cube apart). Take it apart and swap two edges or two corners.',
+        ok:'✅ <b>No corner to twist.</b> Your cube can be solved as it is.',
+        tip:'To twist a corner: pinch it between two fingers and turn it on itself until it clicks. Then scan again to check.' },
+      de:{ fem:['weißen','roten','grünen','gelben','orangen','blauen'], and:' und ',
+        cw:'im Uhrzeigersinn ↻', ccw:'gegen den Uhrzeigersinn ↺',
+        tExact:'🔄 <b>Zu drehende Ecke:</b> die Ecke zwischen der {f} Seite (umrandete Felder).',
+        tAny:'🔄 <b>Eine Ecke ist verdreht</b>, aber der Würfel ist gemischt: Man kann nicht sagen, welche. Kein Problem, <b>irgendeine Ecke</b> zu korrigieren genügt. Am einfachsten: die Ecke zwischen der {f} Seite (umrandete Felder).',
+        tHow:'<br>Dreh sie <b>um eine Dritteldrehung {s}</b>, mit Blick direkt auf diese Ecke.',
+        fExact:'↔️ <b>Umgedrehte Kante:</b> die Kante zwischen der {f} Seite. Dreh sie um.',
+        fAny:'↔️ <b>Eine Kante ist umgedreht.</b> Der Würfel ist gemischt: Dreh irgendeine Kante um, zum Beispiel die zwischen der {f} Seite.',
+        par:'🔀 <b>Zwei Steine sind vertauscht</b> (oft nach dem Zerlegen). Zerleg den Würfel und tausche zwei Kanten oder zwei Ecken.',
+        ok:'✅ <b>Keine Ecke zu drehen.</b> Dein Würfel kann so gelöst werden.',
+        tip:'Ecke drehen: zwischen zwei Fingern fassen und auf sich selbst drehen, bis es klickt. Dann zur Kontrolle neu scannen.' }
+    }[window.SV_LANG] ;
+    const around = fs => fs.map(k => M.fem[(k/9)|0]).join(', ').replace(/, ([^,]*)$/, M.and + '$1');
+    const parts = [], marks = [];
+    if (r.twist) {
+      const tw = r.twist;
+      parts.push((tw.exact ? M.tExact : M.tAny).replace('{f}', around(tw.facelets)) + M.tHow.replace('{s}', tw.dir === 1 ? M.cw : M.ccw));
+      marks.push(...tw.facelets);
+    }
+    if (r.flip) { parts.push((r.flip.exact ? M.fExact : M.fAny).replace('{f}', around(r.flip.facelets))); marks.push(...r.flip.facelets); }
+    if (r.parity) parts.push(M.par);
+    if (!parts.length) {
+      errs = []; render();
+      $('msg').className = 'msg info';
+      $('msg').innerHTML = M.ok;
+      return;
+    }
+    errs = marks; if (marks.length) curFace = (marks[0]/9)|0; render();
+    $('msg').className = 'msg';
+    $('msg').innerHTML = parts.join('<br><br>') + '<br><br><small>' + M.tip + '</small>';
+  };
+
+  // ---------- Scan par caméra ----------
+  let raw = {}, stream = null, scanTimer = null, scanFace = 0, stable = 0, lastSig = '', current = null, photoMode = false, coolUntil = 0;
+  const video = $('video'), shot = $('shot'), cam = $('cam');
+  const cv = document.createElement('canvas'); cv.width = cv.height = 96;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const dots = [], scanTabEls = [];
+  for (let i = 0; i < 9; i++) { const d = document.createElement('div'), dot = document.createElement('i'); d.append(dot); $('guide').append(d); dots.push(dot); }
+  SORDER.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button';
+    b.innerHTML = `<i style="background:${css(f)}"></i>${COLOR[f][0].toUpperCase() + COLOR[f].slice(1)}`;
+    b.onclick = () => { scanFace = f; resetDetect(); renderScan(T.putFace); showTurn(false); };
+    $('scanTabs').append(b); scanTabEls[f] = b;
+  });
+
+  // Après chaque scan, la face lue bascule comme le cube sur la table et laisse place à la suivante.
+  // Bascule pour arriver à chaque face dans l'ordre : vers vous, vers la gauche, ou deux fois vers la droite.
+  const ROLL = { 5: 'down', 3: 'down', 2: 'down', 1: 'left', 4: 'right2' };
+  let turnTimers = [];
+  const later = (fn, ms) => turnTimers.push(setTimeout(fn, ms));
+  function showTurn(inOrder) {
+    turnTimers.forEach(clearTimeout); turnTimers = [];
+    const idx = SORDER.indexOf(scanFace), roll = inOrder && idx > 0 ? ROLL[scanFace] : '';
+    const g = inOrder ? GESTE[scanFace] : ['', fmt(T.centreTop,{c:COLOR[scanFace]}), GESTE[scanFace][2].split(', ').pop()];
+    $('gArrow').setAttribute('class', g[0] || 'none');
+    $('gVerb').textContent = g[1]; $('gKeep').textContent = g[2];
+    const box = $('rollbox'), S = Math.round(cam.clientWidth * 0.56), half = S / 2;
+    const panel = (face, tr) => {
+      const p = document.createElement('div');
+      p.className = 'rf';
+      p.style.cssText = `width:${S}px;height:${S}px;margin:${-half}px 0 0 ${-half}px;transform:${tr} translateZ(${half}px)`;
+      for (let j = 0; j < 9; j++) { const s = document.createElement('span'); s.style.background = css(fl[face*9 + (face === 5 ? 8 - j : j)]); p.append(s); }
+      box.append(p);
+    };
+    const turn = (ms, tr) => { box.style.transition = ms ? `transform ${ms}ms cubic-bezier(.45,.05,.3,1)` : 'none'; box.style.transform = `translateZ(${-half}px) ${tr}`; };
+    box.textContent = '';
+    turn(0, '');
+    let end = 1900;
+    if (!roll) panel(scanFace, '');
+    else {
+      panel(SORDER[idx - 1], '');
+      const ms = reduced ? 0 : 1100;
+      if (roll === 'down') { panel(scanFace, 'rotateX(90deg)'); later(() => turn(ms, 'rotateX(-90deg)'), 600); end = 2900; }
+      if (roll === 'left') { panel(scanFace, 'rotateY(90deg)'); later(() => turn(ms, 'rotateY(-90deg)'), 600); end = 2900; }
+      if (roll === 'right2') {
+        panel(2, 'rotateY(-90deg)'); panel(scanFace, 'rotateY(180deg)');
+        later(() => turn(ms, 'rotateY(90deg)'), 600); later(() => turn(ms, 'rotateY(180deg)'), 2000); end = 4300;
+      }
+    }
+    void box.offsetWidth;
+    cam.classList.add('turn');
+    coolUntil = Date.now() + end + 300;
+    later(() => cam.classList.remove('turn'), end);
+  }
+  function replay() { resetDetect(); renderScan(); showTurn(true); }
+
+  // couleur médiane au centre de chacune des 9 cases du cadre (la médiane ignore reflets et logos)
+  let uniform = 0;
+  const bufR = new Uint8Array(256), bufG = new Uint8Array(256), bufB = new Uint8Array(256);
+  function sample(src, sw, sh) {
+    const m = Math.min(sw, sh), g = m * 0.76;
+    cx.drawImage(src, (sw - m) / 2 + m * 0.12, (sh - m) / 2 + m * 0.12, g, g, 0, 0, 96, 96);
+    const d = cx.getImageData(0, 0, 96, 96).data, out = [];
+    uniform = 0;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      let n = 0;
+      for (let y = r*32 + 8; y < r*32 + 24; y++) for (let x = c*32 + 8; x < c*32 + 24; x++) { const p = (y*96 + x) * 4; bufR[n] = d[p]; bufG[n] = d[p+1]; bufB[n] = d[p+2]; n++; }
+      bufR.sort(); bufG.sort(); bufB.sort();
+      out.push([bufR[128], bufG[128], bufB[128]]);
+      if (Math.max(bufR[192] - bufR[64], bufG[192] - bufG[64], bufB[192] - bufB[64]) < 42) uniform++;
+    }
+    return out;
+  }
+  function hue(p) {
+    const r = p[0]/255, g = p[1]/255, b = p[2]/255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (mx === 0 || d === 0) return { s: 0, h: 0 };
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = (h * 60 + 360) % 360;
+    return { s: d / mx, h: h >= 300 ? h - 360 : h };
+  }
+  // lecture provisoire par teinte : 0 blanc, 1 rouge, 2 vert, 3 jaune, 4 orange, 5 bleu.
+  // La limite rouge/orange se règle sur les centres rouge et orange déjà scannés.
+  function classify(p) {
+    const q = hue(p);
+    if (q.s < 0.28) return 0;
+    let lim = 12;
+    const hr = raw[1] ? hue(raw[1][4]).h : null, ho = raw[4] ? hue(raw[4][4]).h : null;
+    if (hr !== null && ho !== null && ho > hr) lim = (hr + ho) / 2;
+    else if (hr !== null && hr < 30) lim = hr + 8;
+    else if (ho !== null && ho > -10) lim = ho - 8;
+    if (q.h < lim) return 1;
+    if (q.h < Math.max(42, lim + 8)) return 4;
+    if (q.h < 75) return 3;
+    if (q.h < 170) return 2;
+    return 5;
+  }
+  function lab(p) {
+    const f = v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; };
+    const R = f(p[0]), G = f(p[1]), B = f(p[2]);
+    const g = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+    const X = g((0.4124*R + 0.3576*G + 0.1805*B) / 0.9505), Y = g(0.2126*R + 0.7152*G + 0.0722*B), Z = g((0.0193*R + 0.1192*G + 0.9505*B) / 1.089);
+    const L = 116*Y - 16, k = 70 / Math.max(L, 20); // chroma ramenée à une luminosité commune
+    return [L, 500*(X - Y)*k, 200*(Y - Z)*k];
+  }
+  const dist = (p, q) => 0.1*(p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2;
+  const valid = () => { try { Core.toCubie(fl); return true; } catch (e) { return false; } };
+  // Une fois les 6 faces lues : 8 cases par couleur, regroupées autour des centres, puis
+  // correction des cases douteuses si le cube obtenu est impossible.
+  function rebalance() {
+    const feat = []; for (let k = 0; k < 54; k++) feat[k] = lab(raw[(k/9)|0][k % 9]);
+    let refs = []; for (let f = 0; f < 6; f++) refs[f] = feat[f*9 + 4];
+    const D = [];
+    for (let it = 0; it < 3; it++) {
+      const pairs = [];
+      for (let k = 0; k < 54; k++) {
+        if (k % 9 === 4) continue;
+        D[k] = refs.map(q => dist(feat[k], q));
+        for (let c = 0; c < 6; c++) pairs.push([D[k][c], k, c]);
+      }
+      pairs.sort((a, b) => a[0] - b[0]);
+      const cap = [0, 0, 0, 0, 0, 0], done = {};
+      for (const [, k, c] of pairs) { if (done[k] || cap[c] >= 8) continue; done[k] = 1; cap[c]++; fl[k] = c; }
+      refs = refs.map((q, c) => {
+        const s = [3*feat[c*9+4][0], 3*feat[c*9+4][1], 3*feat[c*9+4][2]]; let n = 3;
+        for (let k = 0; k < 54; k++) if (k % 9 !== 4 && fl[k] === c) { s[0] += feat[k][0]; s[1] += feat[k][1]; s[2] += feat[k][2]; n++; }
+        return [s[0]/n, s[1]/n, s[2]/n];
+      });
+    }
+    if (valid()) return;
+    const margin = k => { const o = D[k].slice().sort((a, b) => a - b); return o[1] - o[0]; };
+    const cand = []; for (let k = 0; k < 54; k++) if (k % 9 !== 4) cand.push(k);
+    cand.sort((a, b) => margin(a) - margin(b)); cand.length = 18;
+    const swaps = [];
+    for (let i = 0; i < cand.length; i++) for (let j = i + 1; j < cand.length; j++) {
+      const a = cand[i], b = cand[j];
+      if (fl[a] !== fl[b]) swaps.push([D[a][fl[b]] + D[b][fl[a]] - D[a][fl[a]] - D[b][fl[b]], a, b]);
+    }
+    swaps.sort((x, y) => x[0] - y[0]);
+    const sw = (a, b) => { const x = fl[a]; fl[a] = fl[b]; fl[b] = x; };
+    for (const [, a, b] of swaps) { sw(a, b); if (valid()) return; sw(a, b); }
+    const top = swaps.slice(0, 45);
+    let best = null;
+    for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) {
+      const [c1, a, b] = top[i], [c2, c, d] = top[j];
+      if (a === c || a === d || b === c || b === d || (best && c1 + c2 >= best[0])) continue;
+      sw(a, b); sw(c, d);
+      if (valid()) best = [c1 + c2, a, b, c, d];
+      sw(c, d); sw(a, b);
+    }
+    if (best) { sw(best[1], best[2]); sw(best[3], best[4]); }
+  }
+  function resetDetect() { stable = 0; lastSig = ''; current = null; ema = null; $('bar').style.width = '0'; if (photoMode) { shot.hidden = true; dots.forEach(d => d.style.background = 'transparent'); } }
+  function renderScan(status) {
+    SORDER.forEach(f => { scanTabEls[f].setAttribute('aria-selected', f === scanFace); scanTabEls[f].className = 'tab' + (raw[f] ? ' full' : ''); });
+    $('scanHold').textContent = SHOLD[scanFace];
+    dots[4].parentNode.className = 'mid'; dots[4].parentNode.style.borderColor = css(scanFace);
+    const n = SNEIGH[scanFace];
+    $('sT').style.background = css(n[0]); $('sB').style.background = css(n[1]);
+    $('sL').style.background = css(n[2]); $('sR').style.background = css(n[3]);
+    if (status !== undefined) $('scanStatus').textContent = status;
+    $('scanOk').disabled = !current;
+  }
+  function showDetected(s) {
+    const cls = s.map(classify);
+    cls.forEach((c, i) => dots[i].style.background = css(c));
+    current = { s, cls };
+    $('scanOk').disabled = false;
+    return cls;
+  }
+  let ema = null;
+  function tick() {
+    if (photoMode || video.readyState < 2 || !video.videoWidth || Date.now() < coolUntil) return;
+    const s = sample(video, video.videoWidth, video.videoHeight);
+    if (!ema) ema = s.map(p => p.slice());
+    let motion = 0;
+    for (let i = 0; i < 9; i++) {
+      motion = Math.max(motion, Math.abs(s[i][0]-ema[i][0]) + Math.abs(s[i][1]-ema[i][1]) + Math.abs(s[i][2]-ema[i][2]));
+      for (let c = 0; c < 3; c++) ema[i][c] = ema[i][c] * 0.6 + s[i][c] * 0.4;
+    }
+    const cls = showDetected(ema.map(p => p.slice()));
+    const bar = $('bar'), status = $('scanStatus');
+    const centre = lab(ema[4]);
+    const seen = SORDER.find(f => f !== scanFace && raw[f] && dist(centre, lab(raw[f][4])) < 60);
+    if (seen !== undefined && uniform >= 8) { stable = 0; bar.style.width = '0'; status.textContent = fmt(T.stillShow,{a:COLOR[seen],b:COLOR[scanFace]}); return; }
+    if (uniform < 8) { stable = 0; bar.style.width = '0'; status.textContent = T.approach; return; }
+    const same = cls.every(c => c === cls[0]);
+    stable = motion < 34 && !same ? stable + 1 : 0;
+    bar.style.width = Math.min(100, stable / 6 * 100) + '%';
+    status.textContent = same ? T.uniform : stable >= 1 ? T.dontMove : T.holdStill;
+    if (stable >= 6) capture();
+  }
+  function capture() {
+    if (!current) return;
+    const flip = scanFace === 5; // vue du dessus, la face bleue apparaît tournée d'un demi-tour
+    const s = flip ? current.s.slice().reverse() : current.s, cls = flip ? current.cls.slice().reverse() : current.cls;
+    raw[scanFace] = s;
+    for (let i = 0; i < 9; i++) if (i !== 4) fl[scanFace*9 + i] = cls[i];
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    cam.classList.add('flash'); setTimeout(() => cam.classList.remove('flash'), 180);
+    const from = SORDER.indexOf(scanFace);
+    let next = -1;
+    for (let d = 1; d <= 6; d++) { const f = SORDER[(from + d) % 6]; if (!raw[f]) { next = f; break; } }
+    if (next < 0) return closeScan(true);
+    const follows = SORDER.indexOf(next) === from + 1;
+    scanFace = next;
+    resetDetect(); showTurn(follows);
+    renderScan(photoMode ? T.savedPhoto : T.savedLive);
+  }
+  function closeScan(complete) {
+    clearInterval(scanTimer); scanTimer = null; turnTimers.forEach(clearTimeout); cam.classList.remove('turn');
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null; }
+    if (complete) rebalance();
+    errs = []; curFace = 0;
+    $('msg').className = 'msg info';
+    $('msg').textContent = complete ? T.scanDone : '';
+    setStep(1); render();
+  }
+  function photoFallback() {
+    photoMode = true; $('photoLbl').hidden = false; video.hidden = true;
+    resetDetect();
+    renderScan(T.noLive);
+  }
+  $('photo').onchange = e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    shot.onload = () => { shot.hidden = false; showDetected(sample(shot, shot.naturalWidth, shot.naturalHeight)); $('scanStatus').textContent = T.checkPhoto; };
+    shot.src = url;
+  };
+  $('scanOpen').onclick = () => {
+    clearTimeout(advance);
+    if (SORDER.every(f => raw[f])) raw = {};
+    scanFace = SORDER.find(f => !raw[f]);
+    photoMode = false; video.hidden = false; shot.hidden = true; $('photoLbl').hidden = true;
+    resetDetect(); setStep(3); renderScan(T.flatPhone);
+    showTurn(scanFace === SORDER[0]);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return photoFallback();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false })
+      .then(s => {
+        if ($('scan').hidden) { s.getTracks().forEach(t => t.stop()); return; }
+        stream = s; video.srcObject = s;
+        const p = video.play(); if (p && p.catch) p.catch(() => {});
+        scanTimer = setInterval(tick, 110);
+      })
+      .catch(photoFallback);
+  };
+  $('scanOk').onclick = capture;
+  $('replay').onclick = replay;
+  $('scanClose').onclick = () => closeScan(false);
+
+  // ---------- Cube 3D ----------
+  const S = 54, cubeEl = $('cube'), cubies = [], stEls = [];
+  const DIRS = [[0,1,0,'rotateX(90deg) '], [1,0,0,'rotateY(90deg) '], [0,0,1,''], [0,-1,0,'rotateX(-90deg) '], [-1,0,0,'rotateY(-90deg) '], [0,0,-1,'rotateY(180deg) ']];
+  for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+    if (!x && !y && !z) continue;
+    const el = document.createElement('div');
+    el.className = 'cubie';
+    const base = `translate3d(${x*S}px,${-y*S}px,${z*S}px)`;
+    for (const d of DIRS) {
+      const face = document.createElement('div');
+      face.className = 'cf';
+      face.style.transform = `${d[3]}translateZ(${S/2}px)`;
+      if (x*d[0] + y*d[1] + z*d[2] === 1) {
+        const st = document.createElement('div');
+        st.className = 'st';
+        stEls[Core.IDX[Core.key([x, y, z], [d[0], d[1], d[2]])]] = st;
+        face.append(st);
+      }
+      el.append(face);
+    }
+    el.style.transform = 'rotate3d(0,0,1,0deg) ' + base;
+    cubeEl.append(el);
+    cubies.push({ el, base, pos: [x, y, z] });
+  }
+  const scene = $('scene');
+  let rx = -26, ry = -36, zoom = 1;
+  const setView = smooth => { cubeEl.style.transition = smooth ? 'transform .6s ease' : 'none'; cubeEl.style.transform = `scale3d(${zoom},${zoom},${zoom}) rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  const fit = () => { const h = scene.clientHeight, w = scene.clientWidth; if (h) { zoom = Math.max(.45, Math.min(1.15, h / 285, w / 300)); setView(false); } };
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(scene);
+  let drag = null;
+  scene.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY }; scene.setPointerCapture(e.pointerId); });
+  scene.addEventListener('pointermove', e => {
+    if (!drag) return;
+    ry += (e.clientX - drag.x) * 0.5;
+    rx = Math.max(-80, Math.min(80, rx - (e.clientY - drag.y) * 0.5));
+    drag = { x: e.clientX, y: e.clientY };
+    setView(false);
+  });
+  const endDrag = () => { drag = null; };
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', endDrag);
+  $('flip').onclick = () => { ry += 180; setView(true); };
+
+  function paint(state) { for (let k = 0; k < 54; k++) stEls[k].style.background = css(state[k]); }
+
+  // anime un quart de tour (m est toujours un quart de tour)
+  function quarter(m, ms, done) {
+    const n = Core.NORMALS[(m/3)|0], angle = m % 3 === 0 ? 90 : -90;
+    const axis = `${n[0]},${-n[1]},${n[2]}`;
+    const layer = cubies.filter(c => c.pos[0]*n[0] + c.pos[1]*n[1] + c.pos[2]*n[2] === 1);
+    if (ms <= 0) return done();
+    layer.forEach(c => { c.el.style.transition = 'none'; c.el.style.transform = `rotate3d(${axis},0deg) ${c.base}`; });
+    void cubeEl.offsetWidth;
+    layer.forEach(c => { c.el.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.3,1)`; c.el.style.transform = `rotate3d(${axis},${angle}deg) ${c.base}`; });
+    setTimeout(() => {
+      layer.forEach(c => { c.el.style.transition = 'none'; c.el.style.transform = `rotate3d(${axis},0deg) ${c.base}`; });
+      done();
+    }, ms + 40);
+  }
+
+  // ---------- Étape 2 : lecture de la solution ----------
+  const FACE_TXT = T.faceTxt;
+  const TURN_TXT = T.turnTxt;
+  let sol = [], startFl, cur, pos = 0, busy = false, playing = false, speed = 1300, timer = null;
+  const chipEls = [];
+
+  function setStep(n) {
+    $('saisie').hidden = n !== 1; $('resolution').hidden = n !== 2; $('scan').hidden = n !== 3;
+    $('stepLabel').textContent = n === 1 ? T.step1 : n === 3 ? T.stepScan : fmt(T.step2,{n:sol.length});
+    window.scrollTo(0, 0);
+    if (n === 2) fit();
+  }
+  function startPlayer(s) {
+    sol = s; startFl = fl.slice(); cur = fl.slice(); pos = 0; playing = false;
+    const chips = $('chips'); chips.textContent = ''; chipEls.length = 0;
+    sol.forEach((m, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip'; b.type = 'button'; b.textContent = Core.moveName(m);
+      b.setAttribute('aria-label', fmt(T.goto,{n:i+1}));
+      b.onclick = () => jump(i);
+      chips.append(b); chipEls.push(b);
+    });
+    setStep(2);
+    paint(cur); show();
+  }
+  function show(part) {
+    const turn = $('turn');
+    if (pos >= sol.length) {
+      $('mv').textContent = '✓'; $('count').textContent = fmt(T.played,{n:sol.length});
+      $('what').textContent = T.done; turn.textContent = ''; turn.className = 'turn';
+    } else {
+      const m = sol[pos], twice = m % 3 === 1;
+      $('mv').textContent = Core.moveName(m);
+      $('count').textContent = fmt(T.moveOf,{i:pos+1,n:sol.length});
+      $('what').textContent = FACE_TXT[(m/3)|0];
+      turn.textContent = twice && part ? fmt(T.twice,{k:part === 1 ? T.first : T.second}) : TURN_TXT[m % 3];
+      turn.className = 'turn' + (twice ? ' twice' : '');
+    }
+    chipEls.forEach((b, k) => { b.className = 'chip' + (k < pos ? ' done' : '') + (k === pos ? ' cur' : ''); });
+    const c = chipEls[Math.min(pos, chipEls.length - 1)], strip = $('chips');
+    if (c) strip.scrollLeft = c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2;
+    $('prev').disabled = pos === 0;
+    $('next').disabled = pos >= sol.length;
+    $('play').disabled = pos >= sol.length;
+    $('play').textContent = playing ? T.pause : T.play;
+  }
+  function stopPlay() { playing = false; clearTimeout(timer); }
+  function step(dir) {
+    if (busy) return;
+    if (dir > 0 && pos >= sol.length) { stopPlay(); show(); return; }
+    if (dir < 0 && pos === 0) return;
+    if (dir < 0) pos--;
+    const m = sol[pos], f = ((m/3)|0)*3, ms = reduced ? 0 : speed;
+    // un demi-tour est joué en deux quarts de tour séparés par une pause
+    const parts = m % 3 === 1 ? [f, f] : [dir > 0 ? m : Core.inverse(m)];
+    busy = true;
+    const run = i => {
+      show(parts.length === 2 ? i + 1 : 0);
+      quarter(parts[i], ms, () => {
+        cur = Core.applyMove(cur, parts[i]); paint(cur);
+        if (i + 1 < parts.length) return setTimeout(() => run(i + 1), reduced ? 700 : Math.max(350, speed * 0.45));
+        if (dir > 0) pos++;
+        busy = false;
+        if (pos >= sol.length) playing = false;
+        show();
+        if (playing) timer = setTimeout(() => step(1), reduced ? 1000 : Math.max(450, speed * 0.6));
+      });
+    };
+    run(0);
+  }
+  function jump(i) {
+    if (busy) return;
+    stopPlay();
+    cur = startFl.slice();
+    for (let k = 0; k < i; k++) cur = Core.applyMove(cur, sol[k]);
+    pos = i; paint(cur); show();
+  }
+  $('next').onclick = () => { stopPlay(); step(1); };
+  $('prev').onclick = () => { stopPlay(); step(-1); };
+  $('play').onclick = () => { if (playing) { stopPlay(); show(); } else { playing = true; show(); step(1); } };
+  $('restart').onclick = () => jump(0);
+  $('edit').onclick = () => { if (busy) return; stopPlay(); setStep(1); };
+  $('speed').querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      speed = +b.dataset.ms;
+      $('speed').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+    };
+  });
+
+  fl = blank();
+  render();
+  setTimeout(() => Core.init(), 300);
+})();
+</script>
+</body>
+</html>
