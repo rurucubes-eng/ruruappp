@@ -69,6 +69,13 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sw.over { color: #fff; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.45) 0 6px, transparent 6px 12px); }
 .msg { color: var(--bad); font-size: 14px; }
 .msg:empty { display: none; }
+.fix { margin: 4px 0 10px; padding: 14px; border-radius: 16px; background: #24222c; color: #f4f1ea; font-size: 15px; line-height: 1.45; }
+.fix ol { margin: 8px 0 0; padding-left: 22px; } .fix li { margin: 8px 0; }
+.fix .duo { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 4px; }
+.fix .duo figure { margin: 0; text-align: center; font-size: 12px; color: #bdb6c9; }
+.fix .arrow { font-size: 30px; color: #ff8be8; font-weight: 900; }
+.fix b.k { color: #ff8be8; }
+
 
 /* Scan */
 .msg.info { color: var(--gold); }
@@ -145,6 +152,7 @@ label.link { cursor: pointer; }
     </div>
     <div class="palette" id="palette" aria-label="Couleur à poser"></div>
     <p class="msg" id="msg" role="alert"></p>
+    <div id="fix" class="fix" hidden></div>
     <div class="solverow">
       <button class="btn strong" id="scanOpen" type="button" data-i="scan">Scanner</button>
       <button class="btn primary" id="solve" type="button" data-i="solve">Résoudre</button>
@@ -650,6 +658,14 @@ window.SV_I = {"fr": {"title": "Correcteur de coin", "h1": "Correcteur <span>de 
     if (r.error) return fail(ERR[r.error] || T.bad, r.facelets);
     const M = {
       fr:{ fem:['blanche','rouge','verte','jaune','orange','bleue'], and:' et ',
+        hold:'Tiens le cube avec le centre <b>blanc en haut</b> et le centre <b>vert face à toi</b>.',
+        pos:['en haut','à droite','devant','en bas','à gauche','derrière'], side:['dessus','droite','devant','dessous','gauche','derrière'],
+        where:'Le coin à tourner est <b class="k">{w}</b>. Ses cases sont entourées en rouge sur le dessin du cube.',
+        goal:'Fais-le pivoter sur lui-même jusqu\'à ce que ses couleurs correspondent aux centres : <b>{g}</b>.',
+        move:'Fais-le pivoter d\'un tiers de tour : la couleur <b>{c}</b>, qui est {from}, doit passer {to}.',
+        anyCube:'Ton cube est mélangé, donc on ne peut pas savoir quel coin a été tourné. Pas grave : corriger <b>ce coin-là</b> suffit pour que le cube redevienne résolvable.',
+        before:'Maintenant', after:'Après',
+        from:['sur le dessus','sur la face de droite','sur la face de devant','sur le dessous','sur la face de gauche','sur la face arrière'], to:['sur le dessus','sur la face de droite','sur la face de devant','sur le dessous','sur la face de gauche','sur la face arrière'],
         cw:'dans le sens des aiguilles d\'une montre ↻', ccw:'dans le sens inverse des aiguilles d\'une montre ↺',
         tExact:'🔄 <b>Coin à tourner :</b> le coin entre les faces {f} (cases entourées).',
         tAny:'🔄 <b>Un coin est tourné</b>, mais le cube est mélangé : on ne peut pas savoir lequel. Pas grave, corriger <b>n\'importe quel coin</b> suffit. Le plus simple : le coin entre les faces {f} (cases entourées).',
@@ -660,6 +676,14 @@ window.SV_I = {"fr": {"title": "Correcteur de coin", "h1": "Correcteur <span>de 
         ok:'✅ <b>Aucun coin à tourner.</b> Ton cube peut être résolu tel quel.',
         tip:'Pour tourner un coin : pince-le entre deux doigts et fais-le pivoter sur lui-même jusqu\'au déclic. Puis rescanne pour vérifier.' },
       en:{ fem:['white','red','green','yellow','orange','blue'], and:' and ',
+        hold:'Hold the cube with the <b>white centre on top</b> and the <b>green centre facing you</b>.',
+        pos:['top','right','front','bottom','left','back'], side:['top','right','front','bottom','left','back'],
+        where:'The corner to twist is <b class="k">{w}</b>. Its squares are circled in red on the cube drawing.',
+        goal:'Twist it on itself until its colours match the centres: <b>{g}</b>.',
+        move:'Twist it one third of a turn: the <b>{c}</b> colour, now {from}, must move {to}.',
+        anyCube:'Your cube is scrambled, so we can\'t tell which corner was twisted. No problem: fixing <b>this corner</b> makes the cube solvable again.',
+        before:'Now', after:'After',
+        from:['on top','on the right face','on the front face','on the bottom','on the left face','on the back face'], to:['to the top','to the right face','to the front face','to the bottom','to the left face','to the back face'],
         cw:'clockwise ↻', ccw:'anticlockwise ↺',
         tExact:'🔄 <b>Corner to twist:</b> the corner between the {f} faces (circled squares).',
         tAny:'🔄 <b>A corner is twisted</b>, but the cube is scrambled, so we can\'t tell which one. No problem: fixing <b>any corner</b> works. Easiest: the corner between the {f} faces (circled squares).',
@@ -670,6 +694,14 @@ window.SV_I = {"fr": {"title": "Correcteur de coin", "h1": "Correcteur <span>de 
         ok:'✅ <b>No corner to twist.</b> Your cube can be solved as it is.',
         tip:'To twist a corner: pinch it between two fingers and turn it on itself until it clicks. Then scan again to check.' },
       de:{ fem:['weißen','roten','grünen','gelben','orangen','blauen'], and:' und ',
+        hold:'Halte den Würfel mit dem <b>weißen Mittelstein oben</b> und dem <b>grünen Mittelstein zu dir</b>.',
+        pos:['oben','rechts','vorne','unten','links','hinten'], side:['oben','rechts','vorne','unten','links','hinten'],
+        where:'Die zu drehende Ecke ist <b class="k">{w}</b>. Ihre Felder sind auf der Würfelzeichnung rot umrandet.',
+        goal:'Dreh sie auf sich selbst, bis ihre Farben zu den Mittelsteinen passen: <b>{g}</b>.',
+        move:'Dreh sie um eine Dritteldrehung: Die Farbe <b>{c}</b>, jetzt {from}, muss {to}.',
+        anyCube:'Dein Würfel ist gemischt, daher weiß man nicht, welche Ecke verdreht wurde. Kein Problem: Korrigierst du <b>diese Ecke</b>, ist der Würfel wieder lösbar.',
+        before:'Jetzt', after:'Danach',
+        from:['oben','auf der rechten Seite','auf der Vorderseite','unten','auf der linken Seite','auf der Rückseite'], to:['nach oben','auf die rechte Seite','auf die Vorderseite','nach unten','auf die linke Seite','auf die Rückseite'],
         cw:'im Uhrzeigersinn ↻', ccw:'gegen den Uhrzeigersinn ↺',
         tExact:'🔄 <b>Zu drehende Ecke:</b> die Ecke zwischen der {f} Seite (umrandete Felder).',
         tAny:'🔄 <b>Eine Ecke ist verdreht</b>, aber der Würfel ist gemischt: Man kann nicht sagen, welche. Kein Problem, <b>irgendeine Ecke</b> zu korrigieren genügt. Am einfachsten: die Ecke zwischen der {f} Seite (umrandete Felder).',
@@ -682,9 +714,28 @@ window.SV_I = {"fr": {"title": "Correcteur de coin", "h1": "Correcteur <span>de 
     }[window.SV_LANG] ;
     const around = fs => fs.map(k => M.fem[(k/9)|0]).join(', ').replace(/, ([^,]*)$/, M.and + '$1');
     const parts = [], marks = [];
+    const fixBox = $('fix'); fixBox.hidden = true; fixBox.innerHTML = '';
     if (r.twist) {
-      const tw = r.twist;
-      parts.push((tw.exact ? M.tExact : M.tAny).replace('{f}', around(tw.facelets)) + M.tHow.replace('{s}', tw.dir === 1 ? M.cw : M.ccw));
+      const tw = r.twist, F = tw.facelets, fcs = F.map(k => (k/9)|0);
+      const words = fcs.map(f => M.pos[f]);
+      // couleurs du coin maintenant et après le tiers de tour (sens horaire : case k -> case k+1)
+      const now = F.map(k => fl[k]), after = [0,1,2].map(k => now[(k - tw.dir + 3) % 3]);
+      const goal = fcs.map(f => M.side[f] + ' : ' + COLOR[f]).join(', ');
+      const corner = cols => '<svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">'
+        + '<polygon points="60,16 98,38 60,60 22,38" style="fill:var(--c' + cols[0] + ')" stroke="#111" stroke-width="3"/>'
+        + '<polygon points="60,60 98,38 98,82 60,104" style="fill:var(--c' + cols[1] + ')" stroke="#111" stroke-width="3"/>'
+        + '<polygon points="22,38 60,60 60,104 22,82" style="fill:var(--c' + cols[2] + ')" stroke="#111" stroke-width="3"/></svg>';
+      const lab = '<br>' + M.side[fcs[0]] + ' · ' + M.side[fcs[1]] + ' · ' + M.side[fcs[2]];
+      const steps = [M.hold, M.where.replace('{w}', words.join(', ').replace(/, ([^,]*)$/, M.and + '$1'))];
+      if (tw.exact) steps.push(M.goal.replace('{g}', goal));
+      else steps.push(M.move.replace('{c}', COLOR[now[0]]).replace('{from}', M.from[fcs[0]]).replace('{to}', M.to[fcs[tw.dir]]));
+      fixBox.innerHTML = (tw.exact ? '' : '<p style="margin:0 0 6px">' + M.anyCube + '</p>')
+        + '<ol>' + steps.map(x => '<li>' + x + '</li>').join('') + '</ol>'
+        + '<div class="duo"><figure>' + corner(now) + '<figcaption>' + M.before + lab + '</figcaption></figure>'
+        + '<span class="arrow">' + (tw.dir === 1 ? '↻' : '↺') + '</span>'
+        + '<figure>' + corner(after) + '<figcaption>' + M.after + lab + '</figcaption></figure></div>';
+      fixBox.hidden = false;
+      parts.push((tw.exact ? M.tExact : M.tAny).replace('{f}', around(tw.facelets)));
       marks.push(...tw.facelets);
     }
     if (r.flip) { parts.push((r.flip.exact ? M.fExact : M.fAny).replace('{f}', around(r.flip.facelets))); marks.push(...r.flip.facelets); }
