@@ -767,7 +767,7 @@ const TR = {
     drillProgress:"Progression", drillProgressSub:"Toutes les étapes, tes meilleurs temps",
     drillSumBests:"Somme des meilleurs temps", drillWeakest:"À travailler", drillTotalReps:"Essais au total",
     hcDrill:"ENTRAÎNEMENT", hcDrillSub:"Isole une étape et progresse",
-    solveurTitle:"Solveur de cube",
+    solveurTitle:"Solveur de cube", corrTitle:"Correcteur de coin tourné", corrBig1:"CORRECTEUR", corrBig2:"DE COIN TOURNÉ", corrSub:"Scanne ton cube : il te montre le coin à tourner", corrBtn:"CONSULTER",
     daily:"DÉFI DU JOUR", dailyDone:"Fait en", dailyTodo:"Même face pour tous · 1 essai chrono",
     dailyLocked:"🔒 Défi déjà relevé aujourd'hui !", dailyOnce:"Un seul essai par jour — reviens demain pour une nouvelle face 🌙",
     dailyNext:"Prochain défi dans", dailyDoneShort:"Fait ✓",
@@ -1081,7 +1081,7 @@ const TR = {
     drillProgress:"Progress", drillProgressSub:"Every stage, your best times",
     drillSumBests:"Sum of best times", drillWeakest:"Needs work", drillTotalReps:"Total reps",
     hcDrill:"TRAINING", hcDrillSub:"Isolate a stage and improve",
-    solveurTitle:"Cube solver",
+    solveurTitle:"Cube solver", corrTitle:"Twisted corner fixer", corrBig1:"TWISTED", corrBig2:"CORNER FIXER", corrSub:"Scan your cube: it shows which corner to twist", corrBtn:"OPEN",
     daily:"DAILY CHALLENGE", dailyDone:"Done in", dailyTodo:"Same face for everyone · 1 timed try",
     dailyLocked:"🔒 Today's challenge is done!", dailyOnce:"One try per day — come back tomorrow for a new face 🌙",
     dailyNext:"Next challenge in", dailyDoneShort:"Done ✓",
@@ -1395,7 +1395,7 @@ const TR = {
     drillProgress:"Fortschritt", drillProgressSub:"Alle Etappen, deine besten Zeiten",
     drillSumBests:"Summe der Bestzeiten", drillWeakest:"Üben!", drillTotalReps:"Versuche gesamt",
     hcDrill:"TRAINING", hcDrillSub:"Eine Etappe üben und besser werden",
-    solveurTitle:"Würfel-Löser",
+    solveurTitle:"Würfel-Löser", corrTitle:"Verdrehte Ecke finden", corrBig1:"VERDREHTE", corrBig2:"ECKE FINDEN", corrSub:"Scanne deinen Würfel: Er zeigt dir die Ecke zum Drehen", corrBtn:"ÖFFNEN",
     daily:"TAGES-CHALLENGE", dailyDone:"Geschafft in", dailyTodo:"Gleiche Seite für alle · 1 Versuch auf Zeit",
     dailyLocked:"🔒 Die Challenge von heute ist erledigt!", dailyOnce:"Ein Versuch pro Tag — komm morgen für eine neue Seite wieder 🌙",
     dailyNext:"Nächste Challenge in", dailyDoneShort:"Erledigt ✓",
@@ -5920,8 +5920,37 @@ function HomeScreen({ t, setSkin, launch, openHelp, lang, toggleLang, profile, o
     </button>
   );
 
+  /* Bannière du correcteur de coin tourné (même format que le solveur) */
+  const CORR_COLS = ["#ffd500","#ff3b30","#2f7bff","#2fd46b","#ff8a00","#ffffff","#2f7bff","#ffd500","#ff3b30"];
+  const correcteurBtn = (
+    <button onClick={()=>launch("correcteur")} aria-label={t.corrTitle}
+      style={{width:"100%",maxWidth:wide?620:420,marginTop:18,padding:0,border:"none",cursor:"pointer",fontFamily:"inherit",
+        borderRadius:22,aspectRatio:"2 / 1",display:"flex",flexDirection:"column",textAlign:"left",
+        background:"radial-gradient(120% 100% at 15% 0%,#5a1a6e 0%,#2a0e3c 45%,#14081f 100%)",
+        boxShadow:"0 0 0 2px #ff5ad966, 0 10px 30px rgba(200,40,255,.28)",transition:"transform .12s"}}
+      onPointerDown={e=>e.currentTarget.style.transform="scale(.97)"} onPointerUp={e=>e.currentTarget.style.transform=""} onPointerLeave={e=>e.currentTarget.style.transform=""}>
+      <div style={{flex:1,display:"flex",alignItems:"center",gap:wide?24:14,padding:wide?"18px 28px 0":"12px 16px 0"}}>
+        <div aria-hidden="true" style={{position:"relative",flexShrink:0,width:wide?116:80,height:wide?116:80,padding:wide?7:5,borderRadius:wide?16:12,background:"#111",
+          display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:wide?6:4,transform:"rotate(8deg)",boxShadow:"0 0 24px rgba(255,90,217,.45)"}}>
+          {CORR_COLS.map((c,i)=><div key={i} style={{background:c,borderRadius:wide?7:5,outline:i===2?"3px solid #ff5ad9":"none",outlineOffset:2}}/>)}
+          <span style={{position:"absolute",right:wide?-16:-12,top:wide?-20:-16,fontSize:wide?40:30,fontWeight:900,color:"#ff5ad9",textShadow:"0 2px 6px rgba(0,0,0,.6)"}}>↻</span>
+        </div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:wide?40:26,fontWeight:900,lineHeight:1,letterSpacing:.5,color:"#fff",textShadow:"0 3px 0 #6a1a7e"}}>{t.corrBig1}</div>
+          <div style={{fontSize:wide?30:19,fontWeight:900,lineHeight:1.05,letterSpacing:.5,color:"#ff8be8",textShadow:"0 3px 0 #6a1a7e",marginTop:2}}>{t.corrBig2}</div>
+          <div style={{fontSize:wide?15:12,fontWeight:700,lineHeight:1.3,color:"#f1dcff",marginTop:6}}>{t.corrSub}</div>
+        </div>
+      </div>
+      <div style={{margin:wide?"0 24px 20px":"0 14px 14px",borderRadius:999,padding:wide?"14px 0":"10px 0",textAlign:"center",
+        background:"linear-gradient(180deg,#ff8be8,#e03cc4)",boxShadow:"0 4px 0 #8a1a78"}}>
+        <span style={{fontWeight:900,fontSize:wide?22:17,letterSpacing:1,color:"#fff"}}>{t.corrBtn} ›</span>
+      </div>
+    </button>
+  );
+
   const mainFooter = (<>
       {solveurBtn}
+      {correcteurBtn}
       {/* Boutique */}
       <a href="https://rurucube.com" target="_blank" rel="noopener noreferrer"
         style={{textDecoration:"none",width:"100%",marginTop:18}}>
@@ -6053,6 +6082,21 @@ function SolveurScreen({ onBack, t }){
         <div style={{fontWeight:800,fontSize:16,color:"#7fe3ff",letterSpacing:.5}}>🧩 {t.solveurTitle}</div>
       </div>
       <iframe src={"solveur.html?lang="+LANG_OF(t)} title={t.solveurTitle} style={{flex:1,width:"100%",border:"none",display:"block"}}/>
+    </div>
+  );
+}
+
+/* Correcteur de coin tourné : page autonome public/correcteur.html */
+function CorrecteurScreen({ onBack, t }){
+  return (
+    <div style={{position:"fixed",inset:0,zIndex:5,display:"flex",flexDirection:"column",background:"#1a1a1a"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,padding:"calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px",background:"#000"}}>
+        <button onClick={onBack}
+          style={{border:"none",cursor:"pointer",borderRadius:999,padding:"8px 14px",fontWeight:800,fontSize:14,
+            background:"linear-gradient(180deg,#ff8be8,#e03cc4)",color:"#fff",boxShadow:"0 3px 0 #8a1a78"}}>{t.menu}</button>
+        <div style={{fontWeight:800,fontSize:16,color:"#ff8be8",letterSpacing:.5}}>↻ {t.corrTitle}</div>
+      </div>
+      <iframe src={"correcteur.html?lang="+LANG_OF(t)} title={t.corrTitle} allow="camera" style={{flex:1,width:"100%",border:"none",display:"block"}}/>
     </div>
   );
 }
@@ -7983,6 +8027,7 @@ export default function App(){
         {screen==="k3d"&&<TilesCubeScreen onBack={()=>go(kSkin)} t={t} id={kSkin}/>}
         {screen==="tuto"&&<TutoScreen key={"tuto"+tutoStart} onBack={()=>{ const from=tutoStart; setTutoStart(null); if(from!=null) go("drills"); else back(); }} t={t} onSolveur={()=>go("solveur")} startStep={tutoStart}/>}
         {screen==="solveur"&&<SolveurScreen onBack={()=>go("home")} t={t}/>}
+        {screen==="correcteur"&&<CorrecteurScreen onBack={()=>go("home")} t={t}/>}
         {screen==="progress"&&<ProgressScreen t={t} skin={skin} onBack={navBack} launch={go}/>}
        </div>
       </div>
